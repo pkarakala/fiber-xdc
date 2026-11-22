@@ -22,7 +22,21 @@ designs by actually training through the resulting bit errors.
 | bf16 with every bit exposed equally | 24x worse loss at BER 1e-7, diverges at 1e-6 |
 | Past the 3 dB margin (1000 km) | error-free link is down at 3.5 dB; tiered link keeps training at +28 % loss (4 dB) until lanes are remapped |
 
-Pythia-70M (real language model, 4 simulated sites, WikiText-2): **pending**, run in progress.
+## Pythia-70M (real language model)
+
+4 simulated sites fine-tuning `EleutherAI/pythia-70m` on WikiText-2, 15 sync rounds of
+8 local steps, every update sent through the simulated 1000 km link in both directions.
+One seed, so differences below about 0.1 % are noise.
+
+| Link | Final validation loss | vs ideal |
+| --- | --- | --- |
+| fp32, ideal link | 4.1242 (from 4.8407) | baseline |
+| mx8, error-free link | 4.1265 | +0.05 % |
+| Tiered lanes at 1000 km end-of-life BER (LSBs 2.3e-2, others 8.6e-4) | 4.1244 | +0.00 % |
+| Tiered lanes, stress (LSBs 1e-1, mid 1e-2, sign+MSB 1e-3) | 4.1268 | +0.06 % |
+| bf16, every bit exposed at BER 1e-6 | NaN | diverged in round 1 |
+
+Full curves: `results/hf_results.json`, `results/hf_log.txt`.
 
 ![capacity vs distance](results/fig2_capacity_vs_distance.png)
 
@@ -32,7 +46,7 @@ Pythia-70M (real language model, 4 simulated sites, WikiText-2): **pending**, ru
 pip install -r requirements.txt
 python3 experiments.py --quick   # ~30 s smoke test
 python3 experiments.py           # full run, ~5 min on 4 cores -> results/
-python3 train_hf.py --model EleutherAI/pythia-70m   # real LM through the link, ~1 h on 4 CPU cores
+python3 train_hf.py --rounds 15   # Pythia-70M through the link, ~80 min on 4 CPU cores
 ```
 
 ## Layout
