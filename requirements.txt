@@ -1,0 +1,6 @@
+numpy>=2.0
+matplotlib>=3.8
+# only needed for train_hf.py (real Hugging Face model runs)
+torch>=2.4
+transformers>=4.45
+datasets>=3.0

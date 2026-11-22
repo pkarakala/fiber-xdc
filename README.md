@@ -1,0 +1,59 @@
+# fiber-xdc: significance-aware optical links for cross-datacenter training
+
+Low-communication training (DiLoCo, Streaming DiLoCo, Decoupled DiLoCo) lets one
+model train across several datacenters, but each sync still moves a model-sized
+update over long-haul fiber. Today's coherent links deliver *every* bit
+error-free, paying ~25 % FEC overhead and ~3 dB of end-of-life margin.
+
+Training updates don't need that. In a block-scaled 8-bit format (mx8), only the
+shared block scales (~3 % of bits) must arrive exactly; low magnitude bits
+tolerate BER ~1e-1. This repo simulates loading each significance tier onto its
+own optical lane (format + FEC matched to that tier's tolerance) and verifies the
+designs by actually training through the resulting bit errors.
+
+## Results so far (toy MLP task, 4 seeds, 4 simulated sites)
+
+| Finding | Number |
+| --- | --- |
+| Training payload per wavelength vs an error-free link | +16 % to +29 % (80 km to 4000 km SSMF) |
+| Extra final loss at the worst-case (end-of-life) bit-error rates | about 1 % or less; 0 of 56 verification runs diverged |
+| Bits that must arrive error-free | ~3 % (the shared block scales) |
+| BER tolerated by the 5 low magnitude bits (61 % of payload) | ~1e-1 |
+| bf16 with every bit exposed equally | 24x worse loss at BER 1e-7, diverges at 1e-6 |
+| Past the 3 dB margin (1000 km) | error-free link is down at 3.5 dB; tiered link keeps training at +28 % loss (4 dB) until lanes are remapped |
+
+Pythia-70M (real language model, 4 simulated sites, WikiText-2): **pending**, run in progress.
+
+![capacity vs distance](results/fig2_capacity_vs_distance.png)
+
+## Run
+
+```bash
+pip install -r requirements.txt
+python3 experiments.py --quick   # ~30 s smoke test
+python3 experiments.py           # full run, ~5 min on 4 cores -> results/
+python3 train_hf.py --model EleutherAI/pythia-70m   # real LM through the link, ~1 h on 4 CPU cores
+```
+
+## Layout
+
+| Path | Contents |
+| --- | --- |
+| `xdc/optics.py` | GN-model link physics (ASE + NLI), SSMF / hollow-core presets, M-QAM BER, hybrid formats, FEC profiles |
+| `xdc/transport.py` | bf16 / mx8 encoding, bit-exact error injection, two-lane and tiered links |
+| `xdc/diloco.py` | NumPy DiLoCo across K non-IID sites, link errors on uplink and downlink |
+| `xdc/planner.py` | Significance-aware bit loading per tier; wall-clock / utilization model |
+| `train_hf.py` | DiLoCo on a Hugging Face causal LM (Pythia) with every inter-site update sent through the simulated link |
+| `experiments.py` | Experiments 0-4 from the design doc; writes `results/results.json` and figures |
+
+## Experiments
+
+0. Per-bit tolerance: expose one mx8 bit position at a time.
+1. Equal vs unequal protection (bf16 and mx8).
+2. Lane design vs distance (SSMF, hollow-core) + training verification at end-of-life BER.
+3. Graceful degradation: SNR loss beyond provisioned margin.
+4. Accelerator utilization for a 400B model on a 4-site 1000 km ring.
+
+Caveats: the training task is a small teacher-student MLP; the optical model is
+closed-form GN with an AWGN BER model and a waterfall FEC approximation. See the
+design doc's Limitations section.

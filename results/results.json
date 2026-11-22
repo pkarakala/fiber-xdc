@@ -1,0 +1,1277 @@
+{
+ "config": {
+  "seeds": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "outer_rounds": 40,
+  "tiers": [
+   [
+    "scale",
+    0.25,
+    0.0
+   ],
+   [
+    "sign+MSB",
+    2,
+    0.001
+   ],
+   [
+    "mid",
+    1,
+    0.01
+   ],
+   [
+    "LSBs",
+    5,
+    0.03
+   ]
+  ]
+ },
+ "exp0_per_bit": {
+  "mx8_quantization_penalty_pct": 0.48436949140243934,
+  "per_bit_extra_penalty_pct": {
+   "mag b0 (LSB)": {
+    "0.001": -0.06629358580158284,
+    "0.01": -0.0961407109209167,
+    "0.1": 0.24118388061477314
+   },
+   "mag b1": {
+    "0.001": -0.5032565390299615,
+    "0.01": -0.29266771324431007,
+    "0.1": -0.95661047951284
+   },
+   "mag b2": {
+    "0.001": -0.14946921384466627,
+    "0.01": -0.2793039573205619,
+    "0.1": 0.2818842627348661
+   },
+   "mag b3": {
+    "0.001": -0.07774961719445306,
+    "0.01": -0.6624235207930873,
+    "0.1": -0.2771711043094316
+   },
+   "mag b4": {
+    "0.001": -0.5802603335338552,
+    "0.01": -0.057692357007688155,
+    "0.1": 0.8759479975976453
+   },
+   "mag b5": {
+    "0.001": -0.18446486063123657,
+    "0.01": -0.11910919543407783,
+    "0.1": 4.582575607168785
+   },
+   "mag b6 (MSB)": {
+    "0.001": -0.34748957234664035,
+    "0.01": 2.0614280472545574,
+    "0.1": 18.78667254169345
+   },
+   "sign": {
+    "0.001": -0.36195560209722755,
+    "0.01": 1.6278514249340543,
+    "0.1": 45.15348487927165
+   }
+  }
+ },
+ "exp1_equal_vs_unequal": {
+  "fp32": {
+   "penalty_pct": 0.0,
+   "penalty_std": 0.0,
+   "diverged": 0,
+   "runs": 4
+  },
+  "mx8 clean": {
+   "penalty_pct": 0.48436949140243934,
+   "penalty_std": 0.98349175347124,
+   "diverged": 0,
+   "runs": 4
+  },
+  "bf16 equal @ 1e-07": {
+   "penalty_pct": 2298.914711743664,
+   "penalty_std": 2299.669178669478,
+   "diverged": 0,
+   "runs": 4
+  },
+  "mx8 equal @ 1e-07": {
+   "penalty_pct": 0.26274062431172196,
+   "penalty_std": 0.9364792826748607,
+   "diverged": 0,
+   "runs": 4
+  },
+  "bf16 equal @ 1e-06": {
+   "penalty_pct": 4968.978361426767,
+   "penalty_std": 0.0,
+   "diverged": 3,
+   "runs": 4
+  },
+  "mx8 equal @ 1e-06": {
+   "penalty_pct": 0.45507193240093,
+   "penalty_std": 0.8282142942097256,
+   "diverged": 0,
+   "runs": 4
+  },
+  "bf16 equal @ 1e-05": {
+   "penalty_pct": null,
+   "penalty_std": null,
+   "diverged": 4,
+   "runs": 4
+  },
+  "mx8 equal @ 1e-05": {
+   "penalty_pct": 1500.1839569512115,
+   "penalty_std": 2122.0425231627555,
+   "diverged": 1,
+   "runs": 4
+  },
+  "bf16 sign+exp protected @ 0.001": {
+   "penalty_pct": -0.31781409991048226,
+   "penalty_std": 0.772457180567853,
+   "diverged": 0,
+   "runs": 4
+  },
+  "bf16 sign+exp protected @ 0.01": {
+   "penalty_pct": -0.5976907846606427,
+   "penalty_std": 1.6081956078465185,
+   "diverged": 0,
+   "runs": 4
+  },
+  "bf16 sign+exp protected @ 0.1": {
+   "penalty_pct": 0.371153331894164,
+   "penalty_std": 0.5247364061989122,
+   "diverged": 0,
+   "runs": 4
+  }
+ },
+ "exp2_tiers": {
+  "designs": [
+   {
+    "fiber": "SSMF (G.652)",
+    "km": 80,
+    "key": "SSMF 80 km",
+    "snr_db": 20.13,
+    "latency_ms": 0.39,
+    "n_channels": 32,
+    "conventional": {
+     "format": "32QAM/64QAM 25%",
+     "fec": "oFEC / SD-FEC (~25 %)",
+     "gbps": 1092.0,
+     "ber_bol": 1e-15,
+     "ber_eol": 1e-15
+    },
+    "lanes": [
+     {
+      "tier": "scale",
+      "bits_per_value": 0.25,
+      "tolerated_ber": 0.0,
+      "format": "8QAM/16QAM 25%",
+      "fec": "oFEC / SD-FEC (~25 %)",
+      "gbps": 676.0,
+      "ber_bol": 1e-15,
+      "ber_eol": 1e-15
+     },
+     {
+      "tier": "sign+MSB",
+      "bits_per_value": 2,
+      "tolerated_ber": 0.001,
+      "format": "64QAM",
+      "fec": "oFEC / SD-FEC (~25 %)",
+      "gbps": 1248.0,
+      "ber_bol": 1e-15,
+      "ber_eol": 0.0006046703531954363
+     },
+     {
+      "tier": "mid",
+      "bits_per_value": 1,
+      "tolerated_ber": 0.01,
+      "format": "32QAM",
+      "fec": "Uncoded",
+      "gbps": 1300.0,
+      "ber_bol": 0.0005248972640109386,
+      "ber_eol": 0.008370037293350662
+     },
+     {
+      "tier": "LSBs",
+      "bits_per_value": 5,
+      "tolerated_ber": 0.03,
+      "format": "32QAM/64QAM 75%",
+      "fec": "Uncoded",
+      "gbps": 1495.0,
+      "ber_bol": 0.0062294989862089,
+      "ber_eol": 0.028510760308800363
+     }
+    ],
+    "effective_gbps": 1355.5481189234888,
+    "gain": 1.2413444312486162,
+    "pair_tbps_conv": 34.944,
+    "pair_tbps_codesign": 43.37753980555164,
+    "verified_extra_penalty_pct": 0.5938128773467749,
+    "verified_diverged": 0
+   },
+   {
+    "fiber": "SSMF (G.652)",
+    "km": 300,
+    "key": "SSMF 300 km",
+    "snr_db": 18.55,
+    "latency_ms": 1.47,
+    "n_channels": 32,
+    "conventional": {
+     "format": "16QAM/32QAM 75%",
+     "fec": "oFEC / SD-FEC (~25 %)",
+     "gbps": 988.0,
+     "ber_bol": 1e-15,
+     "ber_eol": 1e-15
+    },
+    "lanes": [
+     {
+      "tier": "scale",
+      "bits_per_value": 0.25,
+      "tolerated_ber": 0.0,
+      "format": "QPSK/8QAM 75%",
+      "fec": "oFEC / SD-FEC (~25 %)",
+      "gbps": 572.0,
+      "ber_bol": 1e-15,
+      "ber_eol": 1e-15
+     },
+     {
+      "tier": "sign+MSB",
+      "bits_per_value": 2,
+      "tolerated_ber": 0.001,
+      "format": "32QAM/64QAM 25%",
+      "fec": "oFEC / SD-FEC (~25 %)",
+      "gbps": 1092.0,
+      "ber_bol": 1e-15,
+      "ber_eol": 0.00016099346058066717
+     },
+     {
+      "tier": "mid",
+      "bits_per_value": 1,
+      "tolerated_ber": 0.01,
+      "format": "32QAM/64QAM 50%",
+      "fec": "oFEC / SD-FEC (~25 %)",
+      "gbps": 1144.0,
+      "ber_bol": 1e-15,
+      "ber_eol": 0.0037218914993714775
+     },
+     {
+      "tier": "LSBs",
+      "bits_per_value": 5,
+      "tolerated_ber": 0.03,
+      "format": "32QAM",
+      "fec": "Uncoded",
+      "gbps": 1300.0,
+      "ber_bol": 0.0027799059674961982,
+      "ber_eol": 0.02049289606826415
+     }
+    ],
+    "effective_gbps": 1180.4526503871352,
+    "gain": 1.1947901319707845,
+    "pair_tbps_conv": 31.616,
+    "pair_tbps_codesign": 37.77448481238833,
+    "verified_extra_penalty_pct": 0.7599257621810905,
+    "verified_diverged": 0
+   },
+   {
+    "fiber": "SSMF (G.652)",
+    "km": 600,
+    "key": "SSMF 600 km",
+    "snr_db": 17.0,
+    "latency_ms": 2.94,
+    "n_channels": 32,
+    "conventional": {
+     "format": "16QAM/32QAM 25%",
+     "fec": "oFEC / SD-FEC (~25 %)",
+     "gbps": 884.0,
+     "ber_bol": 1e-15,
+     "ber_eol": 1e-15
+    },
+    "lanes": [
+     {
+      "tier": "scale",
+      "bits_per_value": 0.25,
+      "tolerated_ber": 0.0,
+      "format": "QPSK/8QAM 25%",
+      "fec": "oFEC / SD-FEC (~25 %)",
+      "gbps": 468.0,
+      "ber_bol": 1e-15,
+      "ber_eol": 1e-15
+     },
+     {
+      "tier": "sign+MSB",
+      "bits_per_value": 2,
+      "tolerated_ber": 0.001,
+      "format": "16QAM/32QAM 75%",
+      "fec": "oFEC / SD-FEC (~25 %)",
+      "gbps": 988.0,
+      "ber_bol": 1e-15,
+      "ber_eol": 0.00039443995300946557
+     },
+     {
+      "tier": "mid",
+      "bits_per_value": 1,
+      "tolerated_ber": 0.01,
+      "format": "32QAM",
+      "fec": "oFEC / SD-FEC (~25 %)",
+      "gbps": 1040.0,
+      "ber_bol": 1e-15,
+      "ber_eol": 0.003201984882405819
+     },
+     {
+      "tier": "LSBs",
+      "bits_per_value": 5,
+      "tolerated_ber": 0.03,
+      "format": "16QAM/32QAM 50%",
+      "fec": "Uncoded",
+      "gbps": 1170.0,
+      "ber_bol": 0.005317794994308652,
+      "ber_eol": 0.025940344938670132
+     }
+    ],
+    "effective_gbps": 1058.5714285714284,
+    "gain": 1.1974789915966384,
+    "pair_tbps_conv": 28.288,
+    "pair_tbps_codesign": 33.87428571428571,
+    "verified_extra_penalty_pct": 0.1879560262044444,
+    "verified_diverged": 0
+   },
+   {
+    "fiber": "SSMF (G.652)",
+    "km": 1000,
+    "key": "SSMF 1000 km",
+    "snr_db": 15.42,
+    "latency_ms": 4.9,
+    "n_channels": 32,
+    "conventional": {
+     "format": "8QAM/16QAM 75%",
+     "fec": "oFEC / SD-FEC (~25 %)",
+     "gbps": 780.0,
+     "ber_bol": 1e-15,
+     "ber_eol": 1e-15
+    },
+    "lanes": [
+     {
+      "tier": "scale",
+      "bits_per_value": 0.25,
+      "tolerated_ber": 0.0,
+      "format": "QPSK",
+      "fec": "oFEC / SD-FEC (~25 %)",
+      "gbps": 416.0,
+      "ber_bol": 1e-15,
+      "ber_eol": 1e-15
+     },
+     {
+      "tier": "sign+MSB",
+      "bits_per_value": 2,
+      "tolerated_ber": 0.001,
+      "format": "16QAM/32QAM 25%",
+      "fec": "oFEC / SD-FEC (~25 %)",
+      "gbps": 884.0,
+      "ber_bol": 1e-15,
+      "ber_eol": 0.0008610016224351214
+     },
+     {
+      "tier": "mid",
+      "bits_per_value": 1,
+      "tolerated_ber": 0.01,
+      "format": "16QAM/32QAM 25%",
+      "fec": "oFEC / SD-FEC (~25 %)",
+      "gbps": 884.0,
+      "ber_bol": 1e-15,
+      "ber_eol": 0.0008610016224351214
+     },
+     {
+      "tier": "LSBs",
+      "bits_per_value": 5,
+      "tolerated_ber": 0.03,
+      "format": "16QAM",
+      "fec": "Uncoded",
+      "gbps": 1040.0,
+      "ber_bol": 0.0031229019064504503,
+      "ber_eol": 0.023165777518970355
+     }
+    ],
+    "effective_gbps": 937.2530120481928,
+    "gain": 1.2016064257028112,
+    "pair_tbps_conv": 24.96,
+    "pair_tbps_codesign": 29.99209638554217,
+    "verified_extra_penalty_pct": 0.4328233835002526,
+    "verified_diverged": 0
+   },
+   {
+    "fiber": "SSMF (G.652)",
+    "km": 1500,
+    "key": "SSMF 1500 km",
+    "snr_db": 13.94,
+    "latency_ms": 7.35,
+    "n_channels": 32,
+    "conventional": {
+     "format": "8QAM/16QAM 25%",
+     "fec": "oFEC / SD-FEC (~25 %)",
+     "gbps": 676.0,
+     "ber_bol": 1e-15,
+     "ber_eol": 1e-15
+    },
+    "lanes": [
+     {
+      "tier": "scale",
+      "bits_per_value": 0.25,
+      "tolerated_ber": 0.0,
+      "format": "BPSK/QPSK 25%",
+      "fec": "oFEC / SD-FEC (~25 %)",
+      "gbps": 260.0,
+      "ber_bol": 1e-15,
+      "ber_eol": 1e-15
+     },
+     {
+      "tier": "sign+MSB",
+      "bits_per_value": 2,
+      "tolerated_ber": 0.001,
+      "format": "8QAM/16QAM 50%",
+      "fec": "oFEC / SD-FEC (~25 %)",
+      "gbps": 728.0,
+      "ber_bol": 1e-15,
+      "ber_eol": 7.226394519139188e-05
+     },
+     {
+      "tier": "mid",
+      "bits_per_value": 1,
+      "tolerated_ber": 0.01,
+      "format": "8QAM/16QAM 75%",
+      "fec": "oFEC / SD-FEC (~25 %)",
+      "gbps": 780.0,
+      "ber_bol": 1e-15,
+      "ber_eol": 0.0013051884698448402
+     },
+     {
+      "tier": "LSBs",
+      "bits_per_value": 5,
+      "tolerated_ber": 0.03,
+      "format": "8QAM/16QAM 50%",
+      "fec": "Uncoded",
+      "gbps": 910.0,
+      "ber_bol": 0.00579070800518703,
+      "ber_eol": 0.028571966657763927
+     }
+    ],
+    "effective_gbps": 786.8122270742358,
+    "gain": 1.1639234128317097,
+    "pair_tbps_conv": 21.632,
+    "pair_tbps_codesign": 25.177991266375546,
+    "verified_extra_penalty_pct": 0.5741031989055235,
+    "verified_diverged": 0
+   },
+   {
+    "fiber": "SSMF (G.652)",
+    "km": 2500,
+    "key": "SSMF 2500 km",
+    "snr_db": 12.14,
+    "latency_ms": 12.24,
+    "n_channels": 32,
+    "conventional": {
+     "format": "QPSK/8QAM 50%",
+     "fec": "oFEC / SD-FEC (~25 %)",
+     "gbps": 520.0,
+     "ber_bol": 1e-15,
+     "ber_eol": 1e-15
+    },
+    "lanes": [
+     {
+      "tier": "scale",
+      "bits_per_value": 0.25,
+      "tolerated_ber": 0.0,
+      "format": "BPSK",
+      "fec": "oFEC / SD-FEC (~25 %)",
+      "gbps": 208.0,
+      "ber_bol": 1e-15,
+      "ber_eol": 1e-15
+     },
+     {
+      "tier": "sign+MSB",
+      "bits_per_value": 2,
+      "tolerated_ber": 0.001,
+      "format": "8QAM",
+      "fec": "oFEC / SD-FEC (~25 %)",
+      "gbps": 624.0,
+      "ber_bol": 1e-15,
+      "ber_eol": 2.6051230618019993e-05
+     },
+     {
+      "tier": "mid",
+      "bits_per_value": 1,
+      "tolerated_ber": 0.01,
+      "format": "8QAM/16QAM 25%",
+      "fec": "oFEC / SD-FEC (~25 %)",
+      "gbps": 676.0,
+      "ber_bol": 1e-15,
+      "ber_eol": 0.006000570199761665
+     },
+     {
+      "tier": "LSBs",
+      "bits_per_value": 5,
+      "tolerated_ber": 0.03,
+      "format": "8QAM",
+      "fec": "Uncoded",
+      "gbps": 780.0,
+      "ber_bol": 0.0034949824809842244,
+      "ber_eol": 0.026243133071236605
+     }
+    ],
+    "effective_gbps": 670.9172932330827,
+    "gain": 1.2902255639097744,
+    "pair_tbps_conv": 16.64,
+    "pair_tbps_codesign": 21.469353383458646,
+    "verified_extra_penalty_pct": 0.6315681358108033,
+    "verified_diverged": 0
+   },
+   {
+    "fiber": "SSMF (G.652)",
+    "km": 4000,
+    "key": "SSMF 4000 km",
+    "snr_db": 10.17,
+    "latency_ms": 19.59,
+    "n_channels": 32,
+    "conventional": {
+     "format": "QPSK",
+     "fec": "oFEC / SD-FEC (~25 %)",
+     "gbps": 416.0,
+     "ber_bol": 1e-15,
+     "ber_eol": 1e-15
+    },
+    "lanes": [
+     {
+      "tier": "scale",
+      "bits_per_value": 0.25,
+      "tolerated_ber": 0.0,
+      "format": "BPSK",
+      "fec": "oFEC / SD-FEC (~25 %)",
+      "gbps": 208.0,
+      "ber_bol": 1e-15,
+      "ber_eol": 1e-15
+     },
+     {
+      "tier": "sign+MSB",
+      "bits_per_value": 2,
+      "tolerated_ber": 0.001,
+      "format": "QPSK/8QAM 25%",
+      "fec": "oFEC / SD-FEC (~25 %)",
+      "gbps": 468.0,
+      "ber_bol": 1e-15,
+      "ber_eol": 3.555896929179081e-05
+     },
+     {
+      "tier": "mid",
+      "bits_per_value": 1,
+      "tolerated_ber": 0.01,
+      "format": "QPSK/8QAM 50%",
+      "fec": "oFEC / SD-FEC (~25 %)",
+      "gbps": 520.0,
+      "ber_bol": 1e-15,
+      "ber_eol": 0.0034954745988330853
+     },
+     {
+      "tier": "LSBs",
+      "bits_per_value": 5,
+      "tolerated_ber": 0.03,
+      "format": "QPSK/8QAM 25%",
+      "fec": "Uncoded",
+      "gbps": 585.0,
+      "ber_bol": 0.0054315086417218925,
+      "ber_eol": 0.026932443617753973
+     }
+    ],
+    "effective_gbps": 517.3869346733668,
+    "gain": 1.243718592964824,
+    "pair_tbps_conv": 13.312,
+    "pair_tbps_codesign": 16.55638190954774,
+    "verified_extra_penalty_pct": 0.4372917621075806,
+    "verified_diverged": 0
+   },
+   {
+    "fiber": "Hollow-core (DNANF)",
+    "km": 80,
+    "key": "Holl 80 km",
+    "snr_db": 20.98,
+    "latency_ms": 0.27,
+    "n_channels": 32,
+    "conventional": {
+     "format": "16QAM/32QAM 75%",
+     "fec": "Staircase HD-FEC (~7 %)",
+     "gbps": 1157.4507966260544,
+     "ber_bol": 1e-15,
+     "ber_eol": 1e-15
+    },
+    "lanes": [
+     {
+      "tier": "scale",
+      "bits_per_value": 0.25,
+      "tolerated_ber": 0.0,
+      "format": "8QAM",
+      "fec": "Staircase HD-FEC (~7 %)",
+      "gbps": 731.0215557638238,
+      "ber_bol": 1e-15,
+      "ber_eol": 1e-15
+     },
+     {
+      "tier": "sign+MSB",
+      "bits_per_value": 2,
+      "tolerated_ber": 0.001,
+      "format": "64QAM/128QAM 25%",
+      "fec": "oFEC / SD-FEC (~25 %)",
+      "gbps": 1300.0,
+      "ber_bol": 1e-15,
+      "ber_eol": 0.0005531364683227733
+     },
+     {
+      "tier": "mid",
+      "bits_per_value": 1,
+      "tolerated_ber": 0.01,
+      "format": "64QAM/128QAM 50%",
+      "fec": "oFEC / SD-FEC (~25 %)",
+      "gbps": 1352.0,
+      "ber_bol": 1e-15,
+      "ber_eol": 0.008637353874360919
+     },
+     {
+      "tier": "LSBs",
+      "bits_per_value": 5,
+      "tolerated_ber": 0.03,
+      "format": "64QAM",
+      "fec": "Uncoded",
+      "gbps": 1560.0,
+      "ber_bol": 0.004247308301402207,
+      "ber_eol": 0.0244143914685492
+     }
+    ],
+    "effective_gbps": 1416.2550630420153,
+    "gain": 1.2235985038589718,
+    "pair_tbps_conv": 37.03842549203374,
+    "pair_tbps_codesign": 45.32016201734449,
+    "verified_extra_penalty_pct": 0.5004746157493162,
+    "verified_diverged": 0
+   },
+   {
+    "fiber": "Hollow-core (DNANF)",
+    "km": 300,
+    "key": "Holl 300 km",
+    "snr_db": 20.93,
+    "latency_ms": 1.0,
+    "n_channels": 32,
+    "conventional": {
+     "format": "16QAM/32QAM 75%",
+     "fec": "Staircase HD-FEC (~7 %)",
+     "gbps": 1157.4507966260544,
+     "ber_bol": 1e-15,
+     "ber_eol": 1e-15
+    },
+    "lanes": [
+     {
+      "tier": "scale",
+      "bits_per_value": 0.25,
+      "tolerated_ber": 0.0,
+      "format": "8QAM",
+      "fec": "Staircase HD-FEC (~7 %)",
+      "gbps": 731.0215557638238,
+      "ber_bol": 1e-15,
+      "ber_eol": 1e-15
+     },
+     {
+      "tier": "sign+MSB",
+      "bits_per_value": 2,
+      "tolerated_ber": 0.001,
+      "format": "64QAM/128QAM 25%",
+      "fec": "oFEC / SD-FEC (~25 %)",
+      "gbps": 1300.0,
+      "ber_bol": 1e-15,
+      "ber_eol": 0.0006661579245072971
+     },
+     {
+      "tier": "mid",
+      "bits_per_value": 1,
+      "tolerated_ber": 0.01,
+      "format": "64QAM/128QAM 25%",
+      "fec": "oFEC / SD-FEC (~25 %)",
+      "gbps": 1300.0,
+      "ber_bol": 1e-15,
+      "ber_eol": 0.0006661579245072971
+     },
+     {
+      "tier": "LSBs",
+      "bits_per_value": 5,
+      "tolerated_ber": 0.03,
+      "format": "64QAM",
+      "fec": "Uncoded",
+      "gbps": 1560.0,
+      "ber_bol": 0.004402744645985909,
+      "ber_eol": 0.024898126352416797
+     }
+    ],
+    "effective_gbps": 1409.0983741172604,
+    "gain": 1.2174153564235763,
+    "pair_tbps_conv": 37.03842549203374,
+    "pair_tbps_codesign": 45.091147971752335,
+    "verified_extra_penalty_pct": 0.9430005312307227,
+    "verified_diverged": 0
+   },
+   {
+    "fiber": "Hollow-core (DNANF)",
+    "km": 600,
+    "key": "Holl 600 km",
+    "snr_db": 20.87,
+    "latency_ms": 2.01,
+    "n_channels": 32,
+    "conventional": {
+     "format": "16QAM/32QAM 75%",
+     "fec": "Staircase HD-FEC (~7 %)",
+     "gbps": 1157.4507966260544,
+     "ber_bol": 1e-15,
+     "ber_eol": 1e-15
+    },
+    "lanes": [
+     {
+      "tier": "scale",
+      "bits_per_value": 0.25,
+      "tolerated_ber": 0.0,
+      "format": "8QAM",
+      "fec": "Staircase HD-FEC (~7 %)",
+      "gbps": 731.0215557638238,
+      "ber_bol": 1e-15,
+      "ber_eol": 1e-15
+     },
+     {
+      "tier": "sign+MSB",
+      "bits_per_value": 2,
+      "tolerated_ber": 0.001,
+      "format": "64QAM/128QAM 25%",
+      "fec": "oFEC / SD-FEC (~25 %)",
+      "gbps": 1300.0,
+      "ber_bol": 1e-15,
+      "ber_eol": 0.0008605196268944781
+     },
+     {
+      "tier": "mid",
+      "bits_per_value": 1,
+      "tolerated_ber": 0.01,
+      "format": "64QAM/128QAM 25%",
+      "fec": "oFEC / SD-FEC (~25 %)",
+      "gbps": 1300.0,
+      "ber_bol": 1e-15,
+      "ber_eol": 0.0008605196268944781
+     },
+     {
+      "tier": "LSBs",
+      "bits_per_value": 5,
+      "tolerated_ber": 0.03,
+      "format": "64QAM",
+      "fec": "Uncoded",
+      "gbps": 1560.0,
+      "ber_bol": 0.004625605708038272,
+      "ber_eol": 0.02557879608213518
+     }
+    ],
+    "effective_gbps": 1409.0983741172604,
+    "gain": 1.2174153564235763,
+    "pair_tbps_conv": 37.03842549203374,
+    "pair_tbps_codesign": 45.091147971752335,
+    "verified_extra_penalty_pct": 0.734511997788681,
+    "verified_diverged": 0
+   },
+   {
+    "fiber": "Hollow-core (DNANF)",
+    "km": 1000,
+    "key": "Holl 1000 km",
+    "snr_db": 20.78,
+    "latency_ms": 3.34,
+    "n_channels": 32,
+    "conventional": {
+     "format": "16QAM/32QAM 75%",
+     "fec": "Staircase HD-FEC (~7 %)",
+     "gbps": 1157.4507966260544,
+     "ber_bol": 1e-15,
+     "ber_eol": 1e-15
+    },
+    "lanes": [
+     {
+      "tier": "scale",
+      "bits_per_value": 0.25,
+      "tolerated_ber": 0.0,
+      "format": "8QAM/16QAM 50%",
+      "fec": "oFEC / SD-FEC (~25 %)",
+      "gbps": 728.0,
+      "ber_bol": 1e-15,
+      "ber_eol": 1e-15
+     },
+     {
+      "tier": "sign+MSB",
+      "bits_per_value": 2,
+      "tolerated_ber": 0.001,
+      "format": "64QAM",
+      "fec": "oFEC / SD-FEC (~25 %)",
+      "gbps": 1248.0,
+      "ber_bol": 1e-15,
+      "ber_eol": 3.006195150988219e-05
+     },
+     {
+      "tier": "mid",
+      "bits_per_value": 1,
+      "tolerated_ber": 0.01,
+      "format": "64QAM/128QAM 25%",
+      "fec": "oFEC / SD-FEC (~25 %)",
+      "gbps": 1300.0,
+      "ber_bol": 1e-15,
+      "ber_eol": 0.0012302848688712231
+     },
+     {
+      "tier": "LSBs",
+      "bits_per_value": 5,
+      "tolerated_ber": 0.03,
+      "format": "64QAM",
+      "fec": "Uncoded",
+      "gbps": 1560.0,
+      "ber_bol": 0.00495470073010029,
+      "ber_eol": 0.02655816673726061
+     }
+    ],
+    "effective_gbps": 1393.5034802784223,
+    "gain": 1.2039418732445963,
+    "pair_tbps_conv": 37.03842549203374,
+    "pair_tbps_codesign": 44.592111368909514,
+    "verified_extra_penalty_pct": 0.8431912093080723,
+    "verified_diverged": 0
+   },
+   {
+    "fiber": "Hollow-core (DNANF)",
+    "km": 1500,
+    "key": "Holl 1500 km",
+    "snr_db": 20.66,
+    "latency_ms": 5.02,
+    "n_channels": 32,
+    "conventional": {
+     "format": "32QAM/64QAM 50%",
+     "fec": "oFEC / SD-FEC (~25 %)",
+     "gbps": 1144.0,
+     "ber_bol": 1e-15,
+     "ber_eol": 1e-15
+    },
+    "lanes": [
+     {
+      "tier": "scale",
+      "bits_per_value": 0.25,
+      "tolerated_ber": 0.0,
+      "format": "8QAM/16QAM 25%",
+      "fec": "oFEC / SD-FEC (~25 %)",
+      "gbps": 676.0,
+      "ber_bol": 1e-15,
+      "ber_eol": 1e-15
+     },
+     {
+      "tier": "sign+MSB",
+      "bits_per_value": 2,
+      "tolerated_ber": 0.001,
+      "format": "64QAM",
+      "fec": "oFEC / SD-FEC (~25 %)",
+      "gbps": 1248.0,
+      "ber_bol": 1e-15,
+      "ber_eol": 5.303197663167333e-05
+     },
+     {
+      "tier": "mid",
+      "bits_per_value": 1,
+      "tolerated_ber": 0.01,
+      "format": "64QAM/128QAM 25%",
+      "fec": "oFEC / SD-FEC (~25 %)",
+      "gbps": 1300.0,
+      "ber_bol": 1e-15,
+      "ber_eol": 0.0019321310040990734
+     },
+     {
+      "tier": "LSBs",
+      "bits_per_value": 5,
+      "tolerated_ber": 0.03,
+      "format": "64QAM",
+      "fec": "Uncoded",
+      "gbps": 1560.0,
+      "ber_bol": 0.005401951227019006,
+      "ber_eol": 0.027844631850790773
+     }
+    ],
+    "effective_gbps": 1387.313432835821,
+    "gain": 1.212686567164179,
+    "pair_tbps_conv": 36.608,
+    "pair_tbps_codesign": 44.39402985074627,
+    "verified_extra_penalty_pct": 0.9718128013065152,
+    "verified_diverged": 0
+   },
+   {
+    "fiber": "Hollow-core (DNANF)",
+    "km": 2500,
+    "key": "Holl 2500 km",
+    "snr_db": 20.46,
+    "latency_ms": 8.36,
+    "n_channels": 32,
+    "conventional": {
+     "format": "32QAM/64QAM 50%",
+     "fec": "oFEC / SD-FEC (~25 %)",
+     "gbps": 1144.0,
+     "ber_bol": 1e-15,
+     "ber_eol": 1e-15
+    },
+    "lanes": [
+     {
+      "tier": "scale",
+      "bits_per_value": 0.25,
+      "tolerated_ber": 0.0,
+      "format": "8QAM/16QAM 25%",
+      "fec": "oFEC / SD-FEC (~25 %)",
+      "gbps": 676.0,
+      "ber_bol": 1e-15,
+      "ber_eol": 1e-15
+     },
+     {
+      "tier": "sign+MSB",
+      "bits_per_value": 2,
+      "tolerated_ber": 0.001,
+      "format": "64QAM",
+      "fec": "oFEC / SD-FEC (~25 %)",
+      "gbps": 1248.0,
+      "ber_bol": 1e-15,
+      "ber_eol": 0.00013871378208153102
+     },
+     {
+      "tier": "mid",
+      "bits_per_value": 1,
+      "tolerated_ber": 0.01,
+      "format": "64QAM/128QAM 25%",
+      "fec": "oFEC / SD-FEC (~25 %)",
+      "gbps": 1300.0,
+      "ber_bol": 1e-15,
+      "ber_eol": 0.004164685619578522
+     },
+     {
+      "tier": "LSBs",
+      "bits_per_value": 5,
+      "tolerated_ber": 0.03,
+      "format": "32QAM/64QAM 75%",
+      "fec": "Uncoded",
+      "gbps": 1495.0,
+      "ber_bol": 0.004967312420075562,
+      "ber_eol": 0.025059832063217644
+     }
+    ],
+    "effective_gbps": 1355.5481189234888,
+    "gain": 1.1849196843736791,
+    "pair_tbps_conv": 36.608,
+    "pair_tbps_codesign": 43.37753980555164,
+    "verified_extra_penalty_pct": -0.17130600451978617,
+    "verified_diverged": 0
+   },
+   {
+    "fiber": "Hollow-core (DNANF)",
+    "km": 4000,
+    "key": "Holl 4000 km",
+    "snr_db": 20.14,
+    "latency_ms": 13.38,
+    "n_channels": 32,
+    "conventional": {
+     "format": "32QAM/64QAM 25%",
+     "fec": "oFEC / SD-FEC (~25 %)",
+     "gbps": 1092.0,
+     "ber_bol": 1e-15,
+     "ber_eol": 1e-15
+    },
+    "lanes": [
+     {
+      "tier": "scale",
+      "bits_per_value": 0.25,
+      "tolerated_ber": 0.0,
+      "format": "8QAM/16QAM 25%",
+      "fec": "oFEC / SD-FEC (~25 %)",
+      "gbps": 676.0,
+      "ber_bol": 1e-15,
+      "ber_eol": 1e-15
+     },
+     {
+      "tier": "sign+MSB",
+      "bits_per_value": 2,
+      "tolerated_ber": 0.001,
+      "format": "64QAM",
+      "fec": "oFEC / SD-FEC (~25 %)",
+      "gbps": 1248.0,
+      "ber_bol": 1e-15,
+      "ber_eol": 0.0005785507047754982
+     },
+     {
+      "tier": "mid",
+      "bits_per_value": 1,
+      "tolerated_ber": 0.01,
+      "format": "32QAM",
+      "fec": "Uncoded",
+      "gbps": 1300.0,
+      "ber_bol": 0.0005182580364740468,
+      "ber_eol": 0.008313422700709354
+     },
+     {
+      "tier": "LSBs",
+      "bits_per_value": 5,
+      "tolerated_ber": 0.03,
+      "format": "32QAM/64QAM 75%",
+      "fec": "Uncoded",
+      "gbps": 1495.0,
+      "ber_bol": 0.00618735873094543,
+      "ber_eol": 0.02840041583070795
+     }
+    ],
+    "effective_gbps": 1355.5481189234888,
+    "gain": 1.2413444312486162,
+    "pair_tbps_conv": 34.944,
+    "pair_tbps_codesign": 43.37753980555164,
+    "verified_extra_penalty_pct": 1.2184435206769844,
+    "verified_diverged": 0
+   }
+  ],
+  "mx8_quantization_penalty_pct": 0.48436949140243934
+ },
+ "exp3_degradation": {
+  "ber_vs_loss": [
+   {
+    "snr_loss_db": 0.0,
+    "conventional_ber": 1e-15,
+    "scale_ber": 1e-15,
+    "sign+MSB_ber": 1e-15,
+    "mid_ber": 1e-15,
+    "LSBs_ber": 0.0031229019064504503
+   },
+   {
+    "snr_loss_db": 0.5,
+    "conventional_ber": 1e-15,
+    "scale_ber": 1e-15,
+    "sign+MSB_ber": 1e-15,
+    "mid_ber": 1e-15,
+    "LSBs_ber": 0.004778377408560514
+   },
+   {
+    "snr_loss_db": 1.0,
+    "conventional_ber": 1e-15,
+    "scale_ber": 1e-15,
+    "sign+MSB_ber": 1e-15,
+    "mid_ber": 1e-15,
+    "LSBs_ber": 0.007010724236705009
+   },
+   {
+    "snr_loss_db": 1.5,
+    "conventional_ber": 1e-15,
+    "scale_ber": 1e-15,
+    "sign+MSB_ber": 1e-15,
+    "mid_ber": 1e-15,
+    "LSBs_ber": 0.009906822469393117
+   },
+   {
+    "snr_loss_db": 2.0,
+    "conventional_ber": 1e-15,
+    "scale_ber": 1e-15,
+    "sign+MSB_ber": 7.237781965964987e-06,
+    "mid_ber": 7.237781965964987e-06,
+    "LSBs_ber": 0.013536706286299795
+   },
+   {
+    "snr_loss_db": 2.5,
+    "conventional_ber": 1e-15,
+    "scale_ber": 1e-15,
+    "sign+MSB_ber": 8.674987413468841e-05,
+    "mid_ber": 8.674987413468841e-05,
+    "LSBs_ber": 0.017948547093744334
+   },
+   {
+    "snr_loss_db": 3.0,
+    "conventional_ber": 1e-15,
+    "scale_ber": 1e-15,
+    "sign+MSB_ber": 0.0008610016224351214,
+    "mid_ber": 0.0008610016224351214,
+    "LSBs_ber": 0.023165777518970355
+   },
+   {
+    "snr_loss_db": 3.5,
+    "conventional_ber": 9.83673790282152e-06,
+    "scale_ber": 1e-15,
+    "sign+MSB_ber": 0.007158275692105328,
+    "mid_ber": 0.007158275692105328,
+    "LSBs_ber": 0.02918642023737216
+   },
+   {
+    "snr_loss_db": 4.0,
+    "conventional_ber": 0.0001331113510069088,
+    "scale_ber": 1e-15,
+    "sign+MSB_ber": 0.04930832972190696,
+    "mid_ber": 0.04930832972190696,
+    "LSBs_ber": 0.03598438273976611
+   },
+   {
+    "snr_loss_db": 4.5,
+    "conventional_ber": 0.001436430060779463,
+    "scale_ber": 1e-15,
+    "sign+MSB_ber": 0.057278916834988994,
+    "mid_ber": 0.057278916834988994,
+    "LSBs_ber": 0.04351228408625302
+   },
+   {
+    "snr_loss_db": 5.0,
+    "conventional_ber": 0.012638834481941762,
+    "scale_ber": 1e-15,
+    "sign+MSB_ber": 0.06574919854236105,
+    "mid_ber": 0.06574919854236105,
+    "LSBs_ber": 0.051705295936719194
+   },
+   {
+    "snr_loss_db": 5.5,
+    "conventional_ber": 0.05186365247266103,
+    "scale_ber": 1e-15,
+    "sign+MSB_ber": 0.0746442438969987,
+    "mid_ber": 0.0746442438969987,
+    "LSBs_ber": 0.060485488333728674
+   },
+   {
+    "snr_loss_db": 6.0,
+    "conventional_ber": 0.06037235940947956,
+    "scale_ber": 1e-15,
+    "sign+MSB_ber": 0.083884943820556,
+    "mid_ber": 0.083884943820556,
+    "LSBs_ber": 0.06976624119666819
+   },
+   {
+    "snr_loss_db": 6.5,
+    "conventional_ber": 0.06939420443624246,
+    "scale_ber": 1e-15,
+    "sign+MSB_ber": 0.09339106297819069,
+    "mid_ber": 0.09339106297819069,
+    "LSBs_ber": 0.07945638522142302
+   },
+   {
+    "snr_loss_db": 7.0,
+    "conventional_ber": 0.07885291011651185,
+    "scale_ber": 1e-15,
+    "sign+MSB_ber": 0.10308384272530553,
+    "mid_ber": 0.10308384272530553,
+    "LSBs_ber": 0.08946384630629814
+   },
+   {
+    "snr_loss_db": 7.5,
+    "conventional_ber": 0.08866856283608164,
+    "scale_ber": 1e-15,
+    "sign+MSB_ber": 0.11288809007005049,
+    "mid_ber": 0.11288809007005049,
+    "LSBs_ber": 0.09969866893531212
+   },
+   {
+    "snr_loss_db": 8.0,
+    "conventional_ber": 0.0987602540136427,
+    "scale_ber": 1e-15,
+    "sign+MSB_ber": 0.12273374391144845,
+    "mid_ber": 0.12273374391144845,
+    "LSBs_ber": 0.11007537686830765
+   }
+  ],
+  "training_beyond_margin": {
+   "loss 3 dB": {
+    "extra_penalty_pct": -0.3952172793455333,
+    "diverged": 0
+   },
+   "loss 4 dB": {
+    "extra_penalty_pct": 27.93350341040932,
+    "diverged": 0
+   },
+   "loss 5 dB": {
+    "extra_penalty_pct": 36.071581389134025,
+    "diverged": 0
+   },
+   "loss 6 dB": {
+    "extra_penalty_pct": 71.11293212965172,
+    "diverged": 0
+   },
+   "loss 8 dB": {
+    "extra_penalty_pct": 107.15371621799758,
+    "diverged": 0
+   }
+  }
+ },
+ "exp4_utilization": [
+  {
+   "H": 1,
+   "mode": "conventional",
+   "wavelengths": [
+    1,
+    2,
+    4,
+    8,
+    16,
+    32
+   ],
+   "utilization": [
+    0.4848267863069998,
+    0.6519983750194346,
+    0.7878214917702955,
+    0.8794212055511772,
+    0.9337017864228986,
+    0.9634348676342395
+   ]
+  },
+  {
+   "H": 1,
+   "mode": "significance-aware",
+   "wavelengths": [
+    1,
+    2,
+    4,
+    8,
+    16,
+    32
+   ],
+   "utilization": [
+    0.5304668600430398,
+    0.6920338836698869,
+    0.8163545364955497,
+    0.8969181097278354,
+    0.9434723327872392,
+    0.9686100160699277
+   ]
+  },
+  {
+   "H": 10,
+   "mode": "conventional",
+   "wavelengths": [
+    1,
+    2,
+    4,
+    8,
+    16,
+    32
+   ],
+   "utilization": [
+    0.9039472595448138,
+    0.9493298826409189,
+    0.973774018510695,
+    0.9864742991194958,
+    0.9929494857953802,
+    0.9962190612915156
+   ]
+  },
+  {
+   "H": 10,
+   "mode": "significance-aware",
+   "wavelengths": [
+    1,
+    2,
+    4,
+    8,
+    16,
+    32
+   ],
+   "utilization": [
+    0.9186843201766169,
+    0.957394421191228,
+    0.9779991296139647,
+    0.9886376871554958,
+    0.994044234290924,
+    0.9967697436824856
+   ]
+  }
+ ]
+}

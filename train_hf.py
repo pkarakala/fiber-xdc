@@ -1,0 +1,180 @@
+"""Cross-site DiLoCo on a real Hugging Face language model, through the simulated fiber link.
+
+    python3 train_hf.py --model EleutherAI/pythia-70m            # ~1 h on 4 CPU cores
+    python3 train_hf.py --model EleutherAI/pythia-160m --rounds 20
+
+K simulated datacenters each fine-tune their own replica on their own shard of
+WikiText-2 (contiguous shards -> different articles per site). Every H steps the
+sites send pseudo-gradients to a hub and get the outer update back. Both
+directions cross `xdc.transport`, so the bit errors of each lane design hit the
+real model weights.
+"""
+import argparse
+import json
+import math
+import time
+from pathlib import Path
+
+import numpy as np
+import torch
+from datasets import load_dataset
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+from xdc.optics import SSMF, LineSystem
+from xdc.planner import design_tiers
+from xdc.transport import (BlockLinkErrors, LinkErrors, TieredBlockLink, sanitize, transmit,
+                           transmit_block, transmit_tiered)
+
+
+def link_configs(distance_km):
+    r = design_tiers(LineSystem(fiber=SSMF, distance_km=distance_km))
+    ber = {l["tier"]: (l["ber_eol"] if l["tolerated_ber"] else 0.0) for l in r["lanes"]}
+    eol = tuple([ber["LSBs"]] * 5 + [ber["mid"]] + [ber["sign+MSB"]] * 2)
+    return {
+        "fp32 (ideal link)": None,
+        "mx8, error-free link": BlockLinkErrors(),
+        f"tiered lanes, {distance_km} km end-of-life": TieredBlockLink(0.0, eol),
+        "tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)": TieredBlockLink(0.0, (1e-1,) * 5 + (1e-2,) + (1e-3,) * 2),
+        "bf16, all bits exposed @ 1e-6": LinkErrors(1e-6, 0.0, None),
+    }, {"lanes": r["lanes"], "gain": r["gain"], "conventional_gbps": r["conventional"]["gbps"],
+        "effective_gbps": r["effective_gbps"]}
+
+
+def make_sender(link, rng):
+    if link is None:
+        return lambda v: v
+    if isinstance(link, TieredBlockLink):
+        return lambda v: transmit_tiered(v, link, rng)
+    if isinstance(link, BlockLinkErrors):
+        return lambda v: transmit_block(v, link, rng)
+    return lambda v: sanitize(transmit(v, link, rng))
+
+
+def flat(model):
+    return torch.cat([p.detach().reshape(-1) for p in model.parameters()]).numpy().copy()
+
+
+def load_flat(model, vec):
+    i = 0
+    with torch.no_grad():
+        for p in model.parameters():
+            n = p.numel()
+            p.copy_(torch.from_numpy(vec[i:i + n]).view_as(p))
+            i += n
+
+
+def batches(ids, seq, bs, rng):
+    n = (len(ids) - 1) // seq
+    while True:
+        idx = rng.integers(0, n, bs) * seq
+        yield torch.stack([ids[i:i + seq] for i in idx])
+
+
+@torch.no_grad()
+def evaluate(model, val, seq, bs, n_batches):
+    model.eval()
+    tot = 0.0
+    for b in range(n_batches):
+        x = torch.stack([val[(b * bs + j) * seq:(b * bs + j + 1) * seq] for j in range(bs)])
+        tot += model(input_ids=x, labels=x).loss.item()
+    model.train()
+    return tot / n_batches
+
+
+def run(name, link, a, tok_train, tok_val, init_vec, model):
+    rng = np.random.default_rng(a.seed)
+    send = make_sender(link, np.random.default_rng(a.seed + 10_000))
+    K = a.sites
+    shard = len(tok_train) // K
+    gens = [batches(tok_train[s * shard:(s + 1) * shard], a.seq, a.batch, np.random.default_rng(a.seed + s)) for s in range(K)]
+    glob = init_vec.copy()
+    replicas = [init_vec.copy() for _ in range(K)]
+    mom = np.zeros_like(glob)
+    opt_states = [None] * K
+    curve = [evaluate_vec(model, glob, tok_val, a)]
+    print(f"[{name}] round 0 val loss {curve[0]:.4f}", flush=True)
+    t0 = time.time()
+    for rnd in range(a.rounds):
+        deltas = []
+        for s in range(K):
+            load_flat(model, replicas[s])
+            opt = torch.optim.AdamW(model.parameters(), lr=a.inner_lr, weight_decay=0.0)
+            if opt_states[s] is not None:
+                opt.load_state_dict(opt_states[s])
+            for _ in range(a.inner_steps):
+                x = next(gens[s])
+                loss = model(input_ids=x, labels=x).loss
+                opt.zero_grad(set_to_none=True)
+                loss.backward()
+                torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+                opt.step()
+            opt_states[s] = opt.state_dict()
+            deltas.append(send(replicas[s] - flat(model)))          # uplink
+        d = np.mean(deltas, axis=0)
+        mom = a.outer_momentum * mom + d
+        upd = (-a.outer_lr * (d + a.outer_momentum * mom)).astype(np.float32)
+        glob = glob + upd
+        for s in range(K):
+            replicas[s] = replicas[s] + send(upd)                   # downlink
+        v = evaluate_vec(model, glob, tok_val, a)
+        curve.append(v)
+        print(f"[{name}] round {rnd + 1}/{a.rounds} val loss {v:.4f}  ({time.time() - t0:.0f}s)", flush=True)
+        if not math.isfinite(v) or v > 20:
+            print(f"[{name}] diverged", flush=True)
+            return {"curve": curve, "diverged": True}
+    return {"curve": curve, "diverged": False}
+
+
+def evaluate_vec(model, vec, val, a):
+    with np.errstate(all="ignore"):
+        if not np.all(np.isfinite(vec)):
+            return float("inf")
+    load_flat(model, vec)
+    return evaluate(model, val, a.seq, a.batch, a.eval_batches)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--model", default="EleutherAI/pythia-70m")
+    ap.add_argument("--sites", type=int, default=4)
+    ap.add_argument("--inner-steps", type=int, default=8)
+    ap.add_argument("--rounds", type=int, default=12)
+    ap.add_argument("--seq", type=int, default=64)
+    ap.add_argument("--batch", type=int, default=8)
+    ap.add_argument("--inner-lr", type=float, default=1e-5)
+    ap.add_argument("--outer-lr", type=float, default=1.0)
+    ap.add_argument("--outer-momentum", type=float, default=0.0)
+    ap.add_argument("--eval-batches", type=int, default=24)
+    ap.add_argument("--distance-km", type=int, default=1000)
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--only", default="", help="substring filter on config names")
+    ap.add_argument("--out", default="results/hf_results.json")
+    a = ap.parse_args()
+    torch.manual_seed(a.seed)
+    tok = AutoTokenizer.from_pretrained(a.model)
+    ds = load_dataset("Salesforce/wikitext", "wikitext-2-raw-v1")
+    enc = lambda split: torch.tensor(tok("\n".join(t for t in ds[split]["text"] if t.strip()))["input_ids"])
+    tok_train, tok_val = enc("train"), enc("validation")
+    model = AutoModelForCausalLM.from_pretrained(a.model, dtype=torch.float32)
+    model.train()
+    init_vec = flat(model)
+    print(f"{a.model}: {init_vec.size / 1e6:.1f}M params, {len(tok_train)} train tokens", flush=True)
+    cfgs, design = link_configs(a.distance_km)
+    out = Path(a.out)
+    out.parent.mkdir(exist_ok=True)
+    res = json.loads(out.read_text()) if out.exists() else {}
+    res.setdefault(a.model, {"args": vars(a), "lane_design": design, "runs": {}})
+    for name, link in cfgs.items():
+        if a.only and a.only not in name:
+            continue
+        res[a.model]["runs"][name] = run(name, link, a, tok_train, tok_val, init_vec, model)
+        out.write_text(json.dumps(res, indent=1, default=float))
+    base = res[a.model]["runs"].get("fp32 (ideal link)")
+    for name, r in res[a.model]["runs"].items():
+        fin = r["curve"][-1]
+        rel = f"{(fin / base['curve'][-1] - 1) * 100:+.2f}% vs fp32" if base and not r["diverged"] else ""
+        print(f"{name:60s} final val loss {fin:.4f} {'DIVERGED' if r['diverged'] else rel}")
+
+
+if __name__ == "__main__":
+    main()
