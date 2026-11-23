@@ -38,6 +38,23 @@ One seed, so differences below about 0.1 % are noise.
 
 Full curves: `results/hf_results.json`, `results/hf_log.txt`.
 
+## Pythia-160M (3 seeds, longer runs)
+
+Same setup with `EleutherAI/pythia-160m` (162M parameters), 30 sync rounds of 8 local
+steps, 3 seeds. Loss on the ideal link falls from 4.2942 to 3.58.
+
+| Link | Final validation loss, mean of 3 seeds (sd) | vs ideal, per-seed mean (sd) |
+| --- | --- | --- |
+| fp32, ideal link | 3.5813 (0.0049) | baseline |
+| Tiered lanes at 1000 km end-of-life BER | 3.5831 (0.0083) | +0.05 % (0.11 %) |
+| Tiered lanes, stress (LSBs 1e-1, mid 1e-2, sign+MSB 1e-3) | 3.5825 (0.0059) | +0.03 % (0.08 %) |
+| mx8, error-free link (seed 0 only) | 3.5858 | -0.03 % |
+| bf16, every bit exposed at BER 1e-6 (seed 0 only) | NaN | diverged in round 1 |
+
+The gap to the ideal link is smaller than the seed-to-seed spread of the ideal link
+itself (0.14 %), and it never exceeded 0.17 % at any round, so there is no sign of
+errors accumulating over 30 syncs. Full curves: `results/hf_results_160m.json`.
+
 ![capacity vs distance](results/fig2_capacity_vs_distance.png)
 
 ## Run
@@ -47,6 +64,8 @@ pip install -r requirements.txt
 python3 experiments.py --quick   # ~30 s smoke test
 python3 experiments.py           # full run, ~5 min on 4 cores -> results/
 python3 train_hf.py --rounds 15   # Pythia-70M through the link, ~80 min on 4 CPU cores
+python3 train_hf.py --model EleutherAI/pythia-160m --rounds 30 --seed 1 --only "fp32,end-of-life,stress" \
+    --out results/hf_results_160m.json   # ~3 h per seed, needs ~10 GB RAM; reruns skip finished configs
 ```
 
 ## Layout

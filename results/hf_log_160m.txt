@@ -1,0 +1,383 @@
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+[fp32 (ideal link)] round 0 val loss 4.2942
+[fp32 (ideal link)] round 1/30 val loss 3.8690  (89s)
+[fp32 (ideal link)] round 2/30 val loss 3.7457  (180s)
+[fp32 (ideal link)] round 3/30 val loss 3.6959  (273s)
+[fp32 (ideal link)] round 4/30 val loss 3.6769  (366s)
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+[fp32 (ideal link)] round 0 val loss 4.2942
+[fp32 (ideal link)] round 1/30 val loss 3.8690  (92s)
+[fp32 (ideal link)] round 2/30 val loss 3.7457  (173s)
+[fp32 (ideal link)] round 3/30 val loss 3.6959  (270s)
+[fp32 (ideal link)] round 4/30 val loss 3.6769  (361s)
+[fp32 (ideal link)] round 5/30 val loss 3.6637  (451s)
+[fp32 (ideal link)] round 6/30 val loss 3.6485  (536s)
+[fp32 (ideal link)] round 7/30 val loss 3.6399  (633s)
+[fp32 (ideal link)] round 8/30 val loss 3.6320  (727s)
+[fp32 (ideal link)] round 9/30 val loss 3.6229  (819s)
+[fp32 (ideal link)] round 10/30 val loss 3.6204  (913s)
+[fp32 (ideal link)] round 11/30 val loss 3.6246  (1002s)
+[fp32 (ideal link)] round 12/30 val loss 3.6188  (1095s)
+[fp32 (ideal link)] round 13/30 val loss 3.6157  (1189s)
+[fp32 (ideal link)] round 14/30 val loss 3.6130  (1281s)
+[fp32 (ideal link)] round 15/30 val loss 3.6103  (1378s)
+[fp32 (ideal link)] round 16/30 val loss 3.6110  (1468s)
+[fp32 (ideal link)] round 17/30 val loss 3.6132  (1559s)
+[fp32 (ideal link)] round 18/30 val loss 3.6110  (1648s)
+[fp32 (ideal link)] round 19/30 val loss 3.6094  (1738s)
+[fp32 (ideal link)] round 20/30 val loss 3.6064  (1827s)
+[fp32 (ideal link)] round 21/30 val loss 3.6039  (1911s)
+[fp32 (ideal link)] round 22/30 val loss 3.6043  (1994s)
+[fp32 (ideal link)] round 23/30 val loss 3.5966  (2081s)
+[fp32 (ideal link)] round 24/30 val loss 3.5937  (2173s)
+[fp32 (ideal link)] round 25/30 val loss 3.5939  (2261s)
+[fp32 (ideal link)] round 26/30 val loss 3.5977  (2343s)
+[fp32 (ideal link)] round 27/30 val loss 3.5902  (2433s)
+[fp32 (ideal link)] round 28/30 val loss 3.5867  (2525s)
+[fp32 (ideal link)] round 29/30 val loss 3.5860  (2610s)
+[fp32 (ideal link)] round 30/30 val loss 3.5868  (2693s)
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+[bf16, all bits exposed @ 1e-6] round 0 val loss 4.2942
+[bf16, all bits exposed @ 1e-6] round 1/30 val loss nan  (98s)
+[bf16, all bits exposed @ 1e-6] diverged
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+[tiered lanes, 1000 km end-of-life] round 0 val loss 4.2942
+[tiered lanes, 1000 km end-of-life] round 1/30 val loss 3.8691  (135s)
+[tiered lanes, 1000 km end-of-life] round 2/30 val loss 3.7459  (278s)
+[tiered lanes, 1000 km end-of-life] round 3/30 val loss 3.6964  (414s)
+[tiered lanes, 1000 km end-of-life] round 4/30 val loss 3.6773  (533s)
+[tiered lanes, 1000 km end-of-life] round 5/30 val loss 3.6648  (659s)
+[tiered lanes, 1000 km end-of-life] round 6/30 val loss 3.6487  (786s)
+[tiered lanes, 1000 km end-of-life] round 7/30 val loss 3.6391  (915s)
+[tiered lanes, 1000 km end-of-life] round 8/30 val loss 3.6320  (1041s)
+[tiered lanes, 1000 km end-of-life] round 9/30 val loss 3.6225  (1173s)
+[tiered lanes, 1000 km end-of-life] round 10/30 val loss 3.6200  (1313s)
+[tiered lanes, 1000 km end-of-life] round 11/30 val loss 3.6229  (1452s)
+[tiered lanes, 1000 km end-of-life] round 12/30 val loss 3.6194  (1591s)
+[tiered lanes, 1000 km end-of-life] round 13/30 val loss 3.6173  (1723s)
+[tiered lanes, 1000 km end-of-life] round 14/30 val loss 3.6149  (1852s)
+[tiered lanes, 1000 km end-of-life] round 15/30 val loss 3.6111  (1985s)
+[tiered lanes, 1000 km end-of-life] round 16/30 val loss 3.6130  (2120s)
+[tiered lanes, 1000 km end-of-life] round 17/30 val loss 3.6137  (2245s)
+[tiered lanes, 1000 km end-of-life] round 18/30 val loss 3.6102  (2375s)
+[tiered lanes, 1000 km end-of-life] round 19/30 val loss 3.6080  (2502s)
+[tiered lanes, 1000 km end-of-life] round 20/30 val loss 3.6052  (2630s)
+[tiered lanes, 1000 km end-of-life] round 21/30 val loss 3.6031  (2758s)
+[tiered lanes, 1000 km end-of-life] round 22/30 val loss 3.6033  (2893s)
+[tiered lanes, 1000 km end-of-life] round 23/30 val loss 3.5969  (3027s)
+[tiered lanes, 1000 km end-of-life] round 24/30 val loss 3.5938  (3166s)
+[tiered lanes, 1000 km end-of-life] round 25/30 val loss 3.5945  (3302s)
+[tiered lanes, 1000 km end-of-life] round 26/30 val loss 3.5979  (3445s)
+[tiered lanes, 1000 km end-of-life] round 27/30 val loss 3.5912  (3584s)
+[tiered lanes, 1000 km end-of-life] round 28/30 val loss 3.5899  (3711s)
+[tiered lanes, 1000 km end-of-life] round 29/30 val loss 3.5894  (3842s)
+[tiered lanes, 1000 km end-of-life] round 30/30 val loss 3.5927  (3978s)
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 0 val loss 4.2942
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 1/30 val loss 3.8688  (170s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 2/30 val loss 3.7459  (341s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 3/30 val loss 3.6964  (503s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 4/30 val loss 3.6766  (662s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 5/30 val loss 3.6643  (814s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 6/30 val loss 3.6491  (967s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 7/30 val loss 3.6400  (1126s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 8/30 val loss 3.6332  (1274s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 9/30 val loss 3.6255  (1422s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 10/30 val loss 3.6231  (1576s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 11/30 val loss 3.6264  (1742s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 12/30 val loss 3.6216  (1911s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 13/30 val loss 3.6185  (2076s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 14/30 val loss 3.6152  (2267s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 15/30 val loss 3.6114  (2423s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 16/30 val loss 3.6130  (2577s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 17/30 val loss 3.6142  (2733s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 18/30 val loss 3.6128  (2893s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 19/30 val loss 3.6119  (3052s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 20/30 val loss 3.6085  (3210s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 21/30 val loss 3.6035  (3356s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 22/30 val loss 3.6039  (3502s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 23/30 val loss 3.5986  (3650s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 24/30 val loss 3.5945  (3786s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 25/30 val loss 3.5958  (3923s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 26/30 val loss 3.6004  (4057s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 27/30 val loss 3.5940  (4188s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 28/30 val loss 3.5904  (4320s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 29/30 val loss 3.5876  (4450s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 30/30 val loss 3.5891  (4580s)
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+[fp32 (ideal link)] round 0 val loss 4.2942
+[fp32 (ideal link)] round 1/30 val loss 3.8637  (88s)
+[fp32 (ideal link)] round 2/30 val loss 3.7497  (169s)
+[fp32 (ideal link)] round 3/30 val loss 3.6984  (249s)
+[fp32 (ideal link)] round 4/30 val loss 3.6694  (326s)
+[fp32 (ideal link)] round 5/30 val loss 3.6540  (403s)
+[fp32 (ideal link)] round 6/30 val loss 3.6432  (484s)
+[fp32 (ideal link)] round 7/30 val loss 3.6384  (565s)
+[fp32 (ideal link)] round 8/30 val loss 3.6300  (647s)
+[fp32 (ideal link)] round 9/30 val loss 3.6220  (734s)
+[fp32 (ideal link)] round 10/30 val loss 3.6166  (819s)
+[fp32 (ideal link)] round 11/30 val loss 3.6150  (915s)
+[fp32 (ideal link)] round 12/30 val loss 3.6211  (1012s)
+[fp32 (ideal link)] round 13/30 val loss 3.6204  (1106s)
+[fp32 (ideal link)] round 14/30 val loss 3.6155  (1194s)
+[fp32 (ideal link)] round 15/30 val loss 3.6079  (1280s)
+[fp32 (ideal link)] round 16/30 val loss 3.6070  (1365s)
+[fp32 (ideal link)] round 17/30 val loss 3.6031  (1453s)
+[fp32 (ideal link)] round 18/30 val loss 3.5985  (1544s)
+[fp32 (ideal link)] round 19/30 val loss 3.5967  (1655s)
+[fp32 (ideal link)] round 20/30 val loss 3.5930  (1767s)
+[fp32 (ideal link)] round 21/30 val loss 3.5911  (1874s)
+[fp32 (ideal link)] round 22/30 val loss 3.5934  (1986s)
+[fp32 (ideal link)] round 23/30 val loss 3.5953  (2104s)
+[fp32 (ideal link)] round 24/30 val loss 3.5948  (2199s)
+[fp32 (ideal link)] round 25/30 val loss 3.5898  (2317s)
+[fp32 (ideal link)] round 26/30 val loss 3.5863  (2415s)
+[fp32 (ideal link)] round 27/30 val loss 3.5845  (2507s)
+[fp32 (ideal link)] round 28/30 val loss 3.5841  (2594s)
+[fp32 (ideal link)] round 29/30 val loss 3.5839  (2685s)
+[fp32 (ideal link)] round 30/30 val loss 3.5776  (2771s)
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+[tiered lanes, 1000 km end-of-life] round 0 val loss 4.2942
+[tiered lanes, 1000 km end-of-life] round 1/30 val loss 3.8638  (150s)
+[tiered lanes, 1000 km end-of-life] round 2/30 val loss 3.7497  (310s)
+[tiered lanes, 1000 km end-of-life] round 3/30 val loss 3.6994  (464s)
+[tiered lanes, 1000 km end-of-life] round 4/30 val loss 3.6697  (611s)
+[tiered lanes, 1000 km end-of-life] round 5/30 val loss 3.6542  (741s)
+[tiered lanes, 1000 km end-of-life] round 6/30 val loss 3.6438  (876s)
+[tiered lanes, 1000 km end-of-life] round 7/30 val loss 3.6389  (1014s)
+[tiered lanes, 1000 km end-of-life] round 8/30 val loss 3.6302  (1162s)
+[tiered lanes, 1000 km end-of-life] round 9/30 val loss 3.6215  (1326s)
+[tiered lanes, 1000 km end-of-life] round 10/30 val loss 3.6162  (1476s)
+[tiered lanes, 1000 km end-of-life] round 11/30 val loss 3.6153  (1609s)
+[tiered lanes, 1000 km end-of-life] round 12/30 val loss 3.6192  (1746s)
+[tiered lanes, 1000 km end-of-life] round 13/30 val loss 3.6190  (1884s)
+[tiered lanes, 1000 km end-of-life] round 14/30 val loss 3.6123  (2015s)
+[tiered lanes, 1000 km end-of-life] round 15/30 val loss 3.6053  (2144s)
+[tiered lanes, 1000 km end-of-life] round 16/30 val loss 3.6045  (2273s)
+[tiered lanes, 1000 km end-of-life] round 17/30 val loss 3.6023  (2400s)
+[tiered lanes, 1000 km end-of-life] round 18/30 val loss 3.6005  (2522s)
+[tiered lanes, 1000 km end-of-life] round 19/30 val loss 3.5993  (2651s)
+[tiered lanes, 1000 km end-of-life] round 20/30 val loss 3.5952  (2797s)
+[tiered lanes, 1000 km end-of-life] round 21/30 val loss 3.5945  (2942s)
+[tiered lanes, 1000 km end-of-life] round 22/30 val loss 3.5973  (3088s)
+[tiered lanes, 1000 km end-of-life] round 23/30 val loss 3.5959  (3229s)
+[tiered lanes, 1000 km end-of-life] round 24/30 val loss 3.5946  (3368s)
+[tiered lanes, 1000 km end-of-life] round 25/30 val loss 3.5894  (3508s)
+[tiered lanes, 1000 km end-of-life] round 26/30 val loss 3.5846  (3646s)
+[tiered lanes, 1000 km end-of-life] round 27/30 val loss 3.5814  (3784s)
+[tiered lanes, 1000 km end-of-life] round 28/30 val loss 3.5826  (3927s)
+[tiered lanes, 1000 km end-of-life] round 29/30 val loss 3.5843  (4068s)
+[tiered lanes, 1000 km end-of-life] round 30/30 val loss 3.5790  (4210s)
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 0 val loss 4.2942
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 1/30 val loss 3.8636  (169s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 2/30 val loss 3.7498  (321s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 3/30 val loss 3.6988  (473s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 4/30 val loss 3.6705  (626s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 5/30 val loss 3.6567  (786s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 6/30 val loss 3.6449  (949s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 7/30 val loss 3.6396  (1112s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 8/30 val loss 3.6310  (1295s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 9/30 val loss 3.6229  (1470s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 10/30 val loss 3.6180  (1640s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 11/30 val loss 3.6160  (1803s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 12/30 val loss 3.6206  (1980s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 13/30 val loss 3.6184  (2156s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 14/30 val loss 3.6131  (2338s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 15/30 val loss 3.6073  (2517s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 16/30 val loss 3.6066  (2688s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 17/30 val loss 3.6043  (2842s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 18/30 val loss 3.6012  (2996s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 19/30 val loss 3.6012  (3160s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 20/30 val loss 3.5975  (3357s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 21/30 val loss 3.5955  (3547s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 22/30 val loss 3.5969  (3716s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 23/30 val loss 3.5961  (3876s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 24/30 val loss 3.5961  (4036s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 25/30 val loss 3.5920  (4188s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 26/30 val loss 3.5872  (4340s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 27/30 val loss 3.5868  (4491s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 28/30 val loss 3.5870  (4641s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 29/30 val loss 3.5876  (4793s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 30/30 val loss 3.5808  (4935s)
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+[fp32 (ideal link)] round 0 val loss 4.2942
+[fp32 (ideal link)] round 1/30 val loss 3.8664  (98s)
+[fp32 (ideal link)] round 2/30 val loss 3.7500  (186s)
+[fp32 (ideal link)] round 3/30 val loss 3.7052  (274s)
+[fp32 (ideal link)] round 4/30 val loss 3.6764  (364s)
+[fp32 (ideal link)] round 5/30 val loss 3.6594  (474s)
+[fp32 (ideal link)] round 6/30 val loss 3.6483  (591s)
+[fp32 (ideal link)] round 7/30 val loss 3.6401  (683s)
+[fp32 (ideal link)] round 8/30 val loss 3.6336  (770s)
+[fp32 (ideal link)] round 9/30 val loss 3.6285  (853s)
+[fp32 (ideal link)] round 10/30 val loss 3.6278  (933s)
+[fp32 (ideal link)] round 11/30 val loss 3.6242  (1015s)
+[fp32 (ideal link)] round 12/30 val loss 3.6214  (1105s)
+[fp32 (ideal link)] round 13/30 val loss 3.6157  (1192s)
+[fp32 (ideal link)] round 14/30 val loss 3.6134  (1281s)
+[fp32 (ideal link)] round 15/30 val loss 3.6162  (1373s)
+[fp32 (ideal link)] round 16/30 val loss 3.6100  (1457s)
+[fp32 (ideal link)] round 17/30 val loss 3.6021  (1544s)
+[fp32 (ideal link)] round 18/30 val loss 3.6022  (1628s)
+[fp32 (ideal link)] round 19/30 val loss 3.5973  (1711s)
+[fp32 (ideal link)] round 20/30 val loss 3.5949  (1803s)
+[fp32 (ideal link)] round 21/30 val loss 3.5915  (1892s)
+[fp32 (ideal link)] round 22/30 val loss 3.5898  (1979s)
+[fp32 (ideal link)] round 23/30 val loss 3.5907  (2066s)
+[fp32 (ideal link)] round 24/30 val loss 3.5884  (2165s)
+[fp32 (ideal link)] round 25/30 val loss 3.5793  (2263s)
+[fp32 (ideal link)] round 26/30 val loss 3.5775  (2361s)
+[fp32 (ideal link)] round 27/30 val loss 3.5779  (2455s)
+[fp32 (ideal link)] round 28/30 val loss 3.5772  (2545s)
+[fp32 (ideal link)] round 29/30 val loss 3.5759  (2633s)
+[fp32 (ideal link)] round 30/30 val loss 3.5795  (2720s)
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+[tiered lanes, 1000 km end-of-life] round 0 val loss 4.2942
+[tiered lanes, 1000 km end-of-life] round 1/30 val loss 3.8665  (165s)
+[tiered lanes, 1000 km end-of-life] round 2/30 val loss 3.7500  (308s)
+[tiered lanes, 1000 km end-of-life] round 3/30 val loss 3.7052  (443s)
+[tiered lanes, 1000 km end-of-life] round 4/30 val loss 3.6760  (576s)
+[tiered lanes, 1000 km end-of-life] round 5/30 val loss 3.6584  (703s)
+[tiered lanes, 1000 km end-of-life] round 6/30 val loss 3.6483  (830s)
+[tiered lanes, 1000 km end-of-life] round 7/30 val loss 3.6394  (963s)
+[tiered lanes, 1000 km end-of-life] round 8/30 val loss 3.6324  (1103s)
+[tiered lanes, 1000 km end-of-life] round 9/30 val loss 3.6267  (1236s)
+[tiered lanes, 1000 km end-of-life] round 10/30 val loss 3.6260  (1373s)
+[tiered lanes, 1000 km end-of-life] round 11/30 val loss 3.6236  (1507s)
+[tiered lanes, 1000 km end-of-life] round 12/30 val loss 3.6234  (1647s)
+[tiered lanes, 1000 km end-of-life] round 13/30 val loss 3.6182  (1785s)
+[tiered lanes, 1000 km end-of-life] round 14/30 val loss 3.6145  (1924s)
+[tiered lanes, 1000 km end-of-life] round 15/30 val loss 3.6156  (2056s)
+[tiered lanes, 1000 km end-of-life] round 16/30 val loss 3.6078  (2204s)
+[tiered lanes, 1000 km end-of-life] round 17/30 val loss 3.6025  (2346s)
+[tiered lanes, 1000 km end-of-life] round 18/30 val loss 3.6025  (2485s)
+[tiered lanes, 1000 km end-of-life] round 19/30 val loss 3.5977  (2639s)
+[tiered lanes, 1000 km end-of-life] round 20/30 val loss 3.5940  (2785s)
+[tiered lanes, 1000 km end-of-life] round 21/30 val loss 3.5907  (2926s)
+[tiered lanes, 1000 km end-of-life] round 22/30 val loss 3.5885  (3067s)
+[tiered lanes, 1000 km end-of-life] round 23/30 val loss 3.5902  (3218s)
+[tiered lanes, 1000 km end-of-life] round 24/30 val loss 3.5857  (3371s)
+[tiered lanes, 1000 km end-of-life] round 25/30 val loss 3.5772  (3517s)
+[tiered lanes, 1000 km end-of-life] round 26/30 val loss 3.5754  (3661s)
+[tiered lanes, 1000 km end-of-life] round 27/30 val loss 3.5776  (3799s)
+[tiered lanes, 1000 km end-of-life] round 28/30 val loss 3.5782  (3943s)
+[tiered lanes, 1000 km end-of-life] round 29/30 val loss 3.5761  (4088s)
+[tiered lanes, 1000 km end-of-life] round 30/30 val loss 3.5777  (4244s)
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 0 val loss 4.2942
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 1/30 val loss 3.8662  (168s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 2/30 val loss 3.7491  (319s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 3/30 val loss 3.7052  (479s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 4/30 val loss 3.6763  (628s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 5/30 val loss 3.6583  (783s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 6/30 val loss 3.6491  (949s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 7/30 val loss 3.6418  (1122s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 8/30 val loss 3.6349  (1304s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 9/30 val loss 3.6309  (1477s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 10/30 val loss 3.6298  (1650s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 11/30 val loss 3.6240  (1815s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 12/30 val loss 3.6223  (1977s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 13/30 val loss 3.6166  (2132s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 14/30 val loss 3.6132  (2297s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 15/30 val loss 3.6131  (2470s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 16/30 val loss 3.6060  (2636s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 17/30 val loss 3.5997  (2814s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 18/30 val loss 3.6002  (2982s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 19/30 val loss 3.5952  (3150s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 20/30 val loss 3.5935  (3324s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 21/30 val loss 3.5894  (3510s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 22/30 val loss 3.5881  (3704s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 23/30 val loss 3.5900  (3865s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 24/30 val loss 3.5868  (4044s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 25/30 val loss 3.5773  (4220s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 26/30 val loss 3.5755  (4429s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 27/30 val loss 3.5766  (4593s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 28/30 val loss 3.5778  (4757s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 29/30 val loss 3.5757  (4917s)
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 30/30 val loss 3.5776  (5085s)
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+EleutherAI/pythia-160m: 162.3M params, 2408076 train tokens
+[mx8, error-free link] round 0 val loss 4.2942
+[mx8, error-free link] round 1/30 val loss 3.8690  (159s)
+[mx8, error-free link] round 2/30 val loss 3.7457  (303s)
+[mx8, error-free link] round 3/30 val loss 3.6960  (443s)
+[mx8, error-free link] round 4/30 val loss 3.6770  (582s)
+[mx8, error-free link] round 5/30 val loss 3.6637  (723s)
+[mx8, error-free link] round 6/30 val loss 3.6488  (868s)
+[mx8, error-free link] round 7/30 val loss 3.6394  (1021s)
+[mx8, error-free link] round 8/30 val loss 3.6337  (1169s)
+[mx8, error-free link] round 9/30 val loss 3.6263  (1319s)
+[mx8, error-free link] round 10/30 val loss 3.6219  (1451s)
+[mx8, error-free link] round 11/30 val loss 3.6250  (1583s)
+[mx8, error-free link] round 12/30 val loss 3.6211  (1720s)
+[mx8, error-free link] round 13/30 val loss 3.6185  (1851s)
+[mx8, error-free link] round 14/30 val loss 3.6170  (1990s)
+[mx8, error-free link] round 15/30 val loss 3.6122  (2132s)
+[mx8, error-free link] round 16/30 val loss 3.6137  (2262s)
+[mx8, error-free link] round 17/30 val loss 3.6147  (2390s)
+[mx8, error-free link] round 18/30 val loss 3.6128  (2512s)
+[mx8, error-free link] round 19/30 val loss 3.6126  (2636s)
+[mx8, error-free link] round 20/30 val loss 3.6086  (2764s)
+[mx8, error-free link] round 21/30 val loss 3.6053  (2887s)
+[mx8, error-free link] round 22/30 val loss 3.6047  (3006s)
+[mx8, error-free link] round 23/30 val loss 3.5984  (3127s)
+[mx8, error-free link] round 24/30 val loss 3.5941  (3249s)
+[mx8, error-free link] round 25/30 val loss 3.5943  (3376s)
+[mx8, error-free link] round 26/30 val loss 3.5974  (3495s)
+[mx8, error-free link] round 27/30 val loss 3.5937  (3618s)
+[mx8, error-free link] round 28/30 val loss 3.5898  (3736s)
+[mx8, error-free link] round 29/30 val loss 3.5862  (3863s)
+[mx8, error-free link] round 30/30 val loss 3.5858  (3987s)
