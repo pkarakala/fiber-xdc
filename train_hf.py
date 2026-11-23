@@ -12,6 +12,8 @@ real model weights.
 import argparse
 import json
 import math
+import os
+import tempfile
 import time
 from pathlib import Path
 
@@ -44,10 +46,18 @@ def make_sender(link, rng):
     if link is None:
         return lambda v: v
     if isinstance(link, TieredBlockLink):
-        return lambda v: transmit_tiered(v, link, rng)
-    if isinstance(link, BlockLinkErrors):
-        return lambda v: transmit_block(v, link, rng)
-    return lambda v: sanitize(transmit(v, link, rng))
+        one = lambda v: transmit_tiered(v, link, rng)
+    elif isinstance(link, BlockLinkErrors):
+        one = lambda v: transmit_block(v, link, rng)
+    else:
+        one = lambda v: sanitize(transmit(v, link, rng))
+
+    def chunked(v, n=1 << 22):      # multiple of the 32-value block, bounds bit-buffer RAM
+        out = np.empty_like(v)
+        for i in range(0, v.size, n):
+            out[i:i + n] = one(v[i:i + n])
+        return out
+    return chunked
 
 
 def flat(model):
@@ -90,17 +100,18 @@ def run(name, link, a, tok_train, tok_val, init_vec, model):
     glob = init_vec.copy()
     replicas = [init_vec.copy() for _ in range(K)]
     mom = np.zeros_like(glob)
-    opt_states = [None] * K
+    state_dir = tempfile.mkdtemp(prefix="xdc_opt_", dir=a.state_dir)   # per-site AdamW state lives on disk to bound RAM
+    state_paths = [None] * K
     curve = [evaluate_vec(model, glob, tok_val, a)]
     print(f"[{name}] round 0 val loss {curve[0]:.4f}", flush=True)
     t0 = time.time()
     for rnd in range(a.rounds):
-        deltas = []
+        d = np.zeros_like(glob)
         for s in range(K):
             load_flat(model, replicas[s])
             opt = torch.optim.AdamW(model.parameters(), lr=a.inner_lr, weight_decay=0.0)
-            if opt_states[s] is not None:
-                opt.load_state_dict(opt_states[s])
+            if state_paths[s] is not None:
+                opt.load_state_dict(torch.load(state_paths[s]))
             for _ in range(a.inner_steps):
                 x = next(gens[s])
                 loss = model(input_ids=x, labels=x).loss
@@ -108,9 +119,10 @@ def run(name, link, a, tok_train, tok_val, init_vec, model):
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
                 opt.step()
-            opt_states[s] = opt.state_dict()
-            deltas.append(send(replicas[s] - flat(model)))          # uplink
-        d = np.mean(deltas, axis=0)
+            state_paths[s] = os.path.join(state_dir, f"site{s}.pt")
+            torch.save(opt.state_dict(), state_paths[s])
+            del opt
+            d += send(replicas[s] - flat(model)) / K                # uplink
         mom = a.outer_momentum * mom + d
         upd = (-a.outer_lr * (d + a.outer_momentum * mom)).astype(np.float32)
         glob = glob + upd
@@ -121,8 +133,16 @@ def run(name, link, a, tok_train, tok_val, init_vec, model):
         print(f"[{name}] round {rnd + 1}/{a.rounds} val loss {v:.4f}  ({time.time() - t0:.0f}s)", flush=True)
         if not math.isfinite(v) or v > 20:
             print(f"[{name}] diverged", flush=True)
+            _cleanup(state_dir)
             return {"curve": curve, "diverged": True}
+    _cleanup(state_dir)
     return {"curve": curve, "diverged": False}
+
+
+def _cleanup(d):
+    for f in os.listdir(d):
+        os.remove(os.path.join(d, f))
+    os.rmdir(d)
 
 
 def evaluate_vec(model, vec, val, a):
@@ -147,7 +167,8 @@ def main():
     ap.add_argument("--eval-batches", type=int, default=24)
     ap.add_argument("--distance-km", type=int, default=1000)
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--only", default="", help="substring filter on config names")
+    ap.add_argument("--only", default="", help="comma-separated substring filters on config names")
+    ap.add_argument("--state-dir", default=None, help="scratch dir for per-site optimizer state")
     ap.add_argument("--out", default="results/hf_results.json")
     a = ap.parse_args()
     torch.manual_seed(a.seed)
@@ -163,14 +184,18 @@ def main():
     out = Path(a.out)
     out.parent.mkdir(exist_ok=True)
     res = json.loads(out.read_text()) if out.exists() else {}
-    res.setdefault(a.model, {"args": vars(a), "lane_design": design, "runs": {}})
+    key = a.model if a.seed == 0 else f"{a.model} seed {a.seed}"
+    res.setdefault(key, {"args": vars(a), "lane_design": design, "runs": {}})
+    only = [o for o in a.only.split(",") if o]
     for name, link in cfgs.items():
-        if a.only and a.only not in name:
+        if only and not any(o in name for o in only):
             continue
-        res[a.model]["runs"][name] = run(name, link, a, tok_train, tok_val, init_vec, model)
+        if name in res[key]["runs"]:            # finished in an earlier invocation: resume past it
+            continue
+        res[key]["runs"][name] = run(name, link, a, tok_train, tok_val, init_vec, model)
         out.write_text(json.dumps(res, indent=1, default=float))
-    base = res[a.model]["runs"].get("fp32 (ideal link)")
-    for name, r in res[a.model]["runs"].items():
+    base = res[key]["runs"].get("fp32 (ideal link)")
+    for name, r in res[key]["runs"].items():
         fin = r["curve"][-1]
         rel = f"{(fin / base['curve'][-1] - 1) * 100:+.2f}% vs fp32" if base and not r["diverged"] else ""
         print(f"{name:60s} final val loss {fin:.4f} {'DIVERGED' if r['diverged'] else rel}")
