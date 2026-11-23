@@ -178,7 +178,10 @@ def main():
     ds = load_dataset("Salesforce/wikitext", "wikitext-2-raw-v1")
     enc = lambda split: torch.tensor(tok("\n".join(t for t in ds[split]["text"] if t.strip()))["input_ids"])
     tok_train, tok_val = enc("train"), enc("validation")
-    model = AutoModelForCausalLM.from_pretrained(a.model, dtype=torch.float32)
+    try:
+        model = AutoModelForCausalLM.from_pretrained(a.model, dtype=torch.float32)
+    except TypeError:               # older transformers spell it torch_dtype
+        model = AutoModelForCausalLM.from_pretrained(a.model, torch_dtype=torch.float32)
     dev = a.device if a.device != "auto" else ("cuda" if torch.cuda.is_available() else "cpu")
     model.to(dev)
     model.train()
