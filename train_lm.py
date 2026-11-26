@@ -14,6 +14,7 @@ Each config answers one line of the link budget:
   noise N dB     fidelity: Gaussian noise at a fixed signal-to-distortion ratio
   K-bit          fidelity: K-bit block quantizer on an error-free lane, hub tracks
                  what it sent so replicas do not drift
+  mantissa M-bit fidelity: sign and exponent of every value exact, M mantissa bits
   down ...       availability: each site's link is cut for a share of the rounds
   mx8 ...        integrity and clustering: scattered vs bursty errors at equal BER
 
@@ -30,7 +31,7 @@ import torch
 from datasets import load_dataset
 from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer
 
-from xdc.channels import Awgn, BlockQuant, Legacy
+from xdc.channels import Awgn, BlockQuant, Legacy, MantissaQuant
 from xdc.transport import Burst, TieredBlockLink
 from xdc.weather import Weather, outage_mask
 
@@ -45,6 +46,8 @@ def configs(quick: bool):
         c[f"noise {s} dB"] = dict(kind="awgn", sdr=s)
     for k in ([4] if quick else [1, 2, 4]):
         c[f"{k}-bit"] = dict(kind="bq", bits=k, track=True)
+    if not quick:
+        c["mantissa 0-bit"] = dict(kind="mant", mant=0, track=True)     # sign + exponent only
     for q, length in ([(0.2, 1)] if quick else [(0.05, 1), (0.2, 1), (0.2, 8)]):
         c[f"down {q * 100:g} %, outages ~{length} round{'s' if length > 1 else ''}"] = dict(kind="down", q=q, length=length)
     if not quick:
@@ -61,6 +64,8 @@ def make_channel(cfg, seed):
         return Awgn(cfg["sdr"], rng)
     if kind == "bq":
         return BlockQuant(cfg["bits"], rng)
+    if kind == "mant":
+        return MantissaQuant(cfg["mant"], rng)
     if kind == "mx8":
         return Legacy(TieredBlockLink(cfg["scale"], (cfg["elem"],) * 8, burst=cfg["burst"]), rng)
     return None
@@ -175,6 +180,7 @@ def run(name, cfg, a, tok_train, tok_val, init_vec, model):
             print(f"[{name}] diverged", flush=True)
             break
     return {"curve": curve, "diverged": diverged, "seconds": time.time() - t0,
+            "bits_per_value": getattr(chan, "bits_per_value", None),
             "sdr_db": None if chan is None or not math.isfinite(chan.sdr_db) else chan.sdr_db,
             "rounds_missed_frac": float(1 - up.mean()), "config": {k: (vars(v) if isinstance(v, Burst) else v) for k, v in cfg.items()}}
 
