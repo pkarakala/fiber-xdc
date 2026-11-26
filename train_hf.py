@@ -61,7 +61,7 @@ def make_sender(link, rng):
 
 
 def flat(model):
-    return torch.cat([p.detach().reshape(-1) for p in model.parameters()]).numpy().copy()
+    return torch.cat([p.detach().reshape(-1) for p in model.parameters()]).cpu().numpy().copy()
 
 
 def load_flat(model, vec):
@@ -69,7 +69,7 @@ def load_flat(model, vec):
     with torch.no_grad():
         for p in model.parameters():
             n = p.numel()
-            p.copy_(torch.from_numpy(vec[i:i + n]).view_as(p))
+            p.copy_(torch.from_numpy(vec[i:i + n]).view_as(p).to(p.device))
             i += n
 
 
@@ -86,6 +86,7 @@ def evaluate(model, val, seq, bs, n_batches):
     tot = 0.0
     for b in range(n_batches):
         x = torch.stack([val[(b * bs + j) * seq:(b * bs + j + 1) * seq] for j in range(bs)])
+        x = x.to(model.device)
         tot += model(input_ids=x, labels=x).loss.item()
     model.train()
     return tot / n_batches
@@ -111,9 +112,9 @@ def run(name, link, a, tok_train, tok_val, init_vec, model):
             load_flat(model, replicas[s])
             opt = torch.optim.AdamW(model.parameters(), lr=a.inner_lr, weight_decay=0.0)
             if state_paths[s] is not None:
-                opt.load_state_dict(torch.load(state_paths[s]))
+                opt.load_state_dict(torch.load(state_paths[s], map_location=model.device))
             for _ in range(a.inner_steps):
-                x = next(gens[s])
+                x = next(gens[s]).to(model.device)
                 loss = model(input_ids=x, labels=x).loss
                 opt.zero_grad(set_to_none=True)
                 loss.backward()
@@ -168,6 +169,7 @@ def main():
     ap.add_argument("--distance-km", type=int, default=1000)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--only", default="", help="comma-separated substring filters on config names")
+    ap.add_argument("--device", default="auto", help="auto, cpu, cuda or mps")
     ap.add_argument("--state-dir", default=None, help="scratch dir for per-site optimizer state")
     ap.add_argument("--out", default="results/hf_results.json")
     a = ap.parse_args()
@@ -176,10 +178,15 @@ def main():
     ds = load_dataset("Salesforce/wikitext", "wikitext-2-raw-v1")
     enc = lambda split: torch.tensor(tok("\n".join(t for t in ds[split]["text"] if t.strip()))["input_ids"])
     tok_train, tok_val = enc("train"), enc("validation")
-    model = AutoModelForCausalLM.from_pretrained(a.model, dtype=torch.float32)
+    try:
+        model = AutoModelForCausalLM.from_pretrained(a.model, dtype=torch.float32)
+    except TypeError:               # older transformers spell it torch_dtype
+        model = AutoModelForCausalLM.from_pretrained(a.model, torch_dtype=torch.float32)
+    dev = a.device if a.device != "auto" else ("cuda" if torch.cuda.is_available() else "cpu")
+    model.to(dev)
     model.train()
     init_vec = flat(model)
-    print(f"{a.model}: {init_vec.size / 1e6:.1f}M params, {len(tok_train)} train tokens", flush=True)
+    print(f"{a.model}: {init_vec.size / 1e6:.1f}M params, {len(tok_train)} train tokens, device {dev}", flush=True)
     cfgs, design = link_configs(a.distance_km)
     out = Path(a.out)
     out.parent.mkdir(exist_ok=True)
