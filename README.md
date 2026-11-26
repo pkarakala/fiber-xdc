@@ -1,26 +1,74 @@
-# fiber-xdc: significance-aware optical links for cross-datacenter training
+# fiber-xdc: a link budget for learning
 
-Low-communication training (DiLoCo, Streaming DiLoCo, Decoupled DiLoCo) lets one
-model train across several datacenters, but each sync still moves a model-sized
-update over long-haul fiber. Today's coherent links deliver *every* bit
-error-free, paying ~25 % FEC overhead and ~3 dB of end-of-life margin.
+Low-communication training (DiLoCo, Streaming DiLoCo) lets one model train across
+several datacenters, but every sync still moves a model-sized update over long-haul
+fiber. An optical link budget normally ends with one question: is there enough
+margin for an error-free link at five-nines availability? This repo keeps the
+budget and changes the question. The receiver is a training run, so the budget
+ends with what the run needs, measured by training through a simulated link:
 
-Training updates don't need that. In a block-scaled 8-bit format (mx8), only the
-shared block scales (~3 % of bits) must arrive exactly; low magnitude bits
-tolerate BER ~1e-1. This repo simulates loading each significance tier onto its
-own optical lane (format + FEC matched to that tier's tolerance) and verifies the
-designs by actually training through the resulting bit errors.
+| What the run needs | Measured (toy task, 1 % loss budget) | What it sets on the link |
+| --- | --- | --- |
+| Fidelity of each update | about 17 dB signal-to-distortion | 5 bits per value instead of 16 |
+| Availability | up to about 2 % of rounds missed per site (5 to 10 % costs 2 to 4 %) | SNR margin of about 2 standard deviations of drift, not 4 |
+| Integrity of the fragile bits (block scales) | no undetected error events; one is enough to wreck a run | full FEC, and a failed frame is dropped, not delivered |
 
-## Results so far (toy MLP task, 4 seeds, 4 simulated sites)
+![link budget](results/link_budget/fig_link_budget.png)
 
-| Finding | Number |
-| --- | --- |
-| Training payload per wavelength vs an error-free link | +16 % to +29 % (80 km to 4000 km SSMF) |
-| Extra final loss at the worst-case (end-of-life) bit-error rates | about 1 % or less; 0 of 56 verification runs diverged |
-| Bits that must arrive error-free | ~3 % (the shared block scales) |
-| BER tolerated by the 5 low magnitude bits (61 % of payload) | ~1e-1 |
-| bf16 with every bit exposed equally | 24x worse loss at BER 1e-7, diverges at 1e-6 |
-| Past the 3 dB margin (1000 km) | error-free link is down at 3.5 dB; tiered link keeps training at +28 % loss (4 dB) until lanes are remapped |
+Reading the chart for 1000 km of standard fibre, per 130 GBd wavelength:
+
+| Transport | Billion update values / s | Step |
+| --- | --- | --- |
+| bf16, error-free, five-nines margin | 52 | today's default |
+| 5-bit, error-free, five-nines margin | 158 | x3.0 from sending only the bits the run uses |
+| 5-bit, margin matched to what training tolerates | 168 | +6 % from 1.1 dB less margin |
+| Shannon limit at 17 dB fidelity and this SNR | 471 | x2.8 still on the table |
+
+What this says, plainly:
+
+- Most of the gain is fewer bits, which Streaming DiLoCo already exploits with 4-bit
+  updates. That part is not new; it is the baseline every other idea has to beat.
+- Relaxing availability is real but small: 4 to 14 % more payload depending on distance,
+  because one dB of margin moves a coherent modem by a fraction of a format step.
+- The large remaining gap splits into two parts of similar size. A uniform 5-bit
+  quantizer spends 5.25 bits where rate-distortion theory needs 2.9 (x1.8), and the
+  modem carries 6.8 bits per symbol where capacity is 10.4 (x1.5). Entropy-coded or
+  joint source-channel transport is where the next factor is, not unequal error
+  protection.
+- The tiered-lane design this repo started with (16 to 29 % from exposing low bits
+  to errors) does not survive the fewer-bits baseline: a 5-bit update on a standard
+  lane carries more at equal or lower loss. See `studies/README.md`.
+
+The numbers in the first table come from a 22k-parameter model. They show the
+method; they are not yet what a language model needs. The Pythia runs below used
+fine-tuning settings too gentle to tell links apart, so measuring the same three
+requirements on Pythia-70M trained from scratch is the next step.
+
+## How the budget is built
+
+1. `xdc/spans.py` walks the route span by span: each amplifier adds noise for the loss
+   it restores, each span adds nonlinear interference (closed-form GN model,
+   Poggiolini et al., JLT 2014), and the launch power sweep finds the optimum. Uneven
+   spans, lumped losses and ageing are per-span inputs. On 1000 km the walk is
+   19.3 dB with amplifier noise only, -1.8 dB nonlinearity, -1.6 dB transceiver,
+   -0.5 dB ageing, leaving 15.5 dB at end of life. A route with uneven spans (50 to
+   110 km, 1 dB extra loss each) loses another 1.5 dB.
+2. `xdc/weather.py` makes the link move in time (drift, dips, outages) and
+   `xdc/transport.py` makes its errors bursty, so availability and error clustering
+   are tested, not assumed.
+3. `xdc/channels.py` and `studies/noise_budget.py` measure the fidelity the run needs
+   and score every transport by the fidelity it delivers.
+4. `xdc/budget.py` and `studies/link_budget.py` put the two together and price each
+   option against the Shannon limit (`xdc/limits.py`).
+
+Assumptions that are choices, not measurements: SNR drift of 0.5 dB standard
+deviation, 0.5 dB repair loss per span and 0.5 dB noise-figure rise at end of life,
+oFEC-class FEC at 25 % overhead with a 2e-2 threshold, 21 dB transceiver SNR.
+
+The span model corrects one term of the older closed form in `xdc/optics.py`, which
+used half the asymptotic effective length and so overstated nonlinear noise: it
+reads 0.5 dB low at 1000 km (15.4 vs 16.0 dB). Results produced with `xdc/optics.py`
+(everything below this section) are therefore slightly pessimistic about SNR.
 
 ## Pythia-70M (real language model)
 
@@ -148,6 +196,21 @@ wall-clock, so the faster link gets no credit for finishing sooner. Data:
 
 ![link weather](results/fig6_link_weather.png)
 
+## Where this started: tiered lanes
+
+The first version of this project loaded each significance tier of an 8-bit format
+onto its own optical lane. The findings below are correct as measured, but the
+headline gain is against an 8-bit baseline and disappears against 5-bit updates.
+
+| Finding | Number |
+| --- | --- |
+| Training payload per wavelength vs an error-free link | +16 % to +29 % (80 km to 4000 km SSMF) |
+| Extra final loss at the worst-case (end-of-life) bit-error rates | about 1 % or less; 0 of 56 verification runs diverged |
+| Bits that must arrive error-free | ~3 % (the shared block scales) |
+| BER tolerated by the 5 low magnitude bits (61 % of payload) | ~1e-1 |
+| bf16 with every bit exposed equally | 24x worse loss at BER 1e-7, diverges at 1e-6 |
+| Past the 3 dB margin (1000 km) | error-free link is down at 3.5 dB; tiered link keeps training at +28 % loss (4 dB) until lanes are remapped |
+
 ![capacity vs distance](results/fig2_capacity_vs_distance.png)
 
 ## Run
@@ -156,6 +219,7 @@ wall-clock, so the faster link gets no credit for finishing sooner. Data:
 pip install -r requirements.txt
 python3 experiments.py --quick   # ~30 s smoke test
 python3 experiments.py           # full run, ~5 min on 4 cores -> results/
+python3 studies/link_budget.py   # the link budget chart, seconds, no training
 python3 exp_bursts.py            # bursty vs scattered errors, ~7 min on 4 cores
 python3 exp_weather.py           # downtime and margin on a time-varying link, ~8 min
 python3 -m pytest -q tests       # unit tests
@@ -170,6 +234,9 @@ python3 train_hf.py --model EleutherAI/pythia-410m --rounds 30 --device cuda \
 
 | Path | Contents |
 | --- | --- |
+| `xdc/spans.py` | Span-by-span line model: per-span ASE and NLI, launch power sweep, uneven routes, ageing |
+| `xdc/budget.py` | Link budget for learning: dB walk, margins from availability, transports priced against Shannon |
+| `studies/` | Fidelity harness, long-horizon drift, and the link budget study; see `studies/README.md` |
 | `xdc/optics.py` | GN-model link physics (ASE + NLI), SSMF / hollow-core presets, M-QAM BER, hybrid formats, FEC profiles |
 | `xdc/transport.py` | bf16 / mx8 encoding, bit-exact error injection, two-lane and tiered links |
 | `xdc/diloco.py` | NumPy DiLoCo across K non-IID sites, link errors on uplink and downlink |
