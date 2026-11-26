@@ -1,0 +1,534 @@
+{
+ "need": {
+  "sdr_db": 17.201757382413586,
+  "bits": 5,
+  "max_downtime": 0.02,
+  "loss_budget_pct": 1.0,
+  "sdr_from": "results/noise_budget/toy.json (added-noise curve)",
+  "bits_from": "results/noise_budget/toy.json (K-bit, error-free)",
+  "bits_penalty_pct": 0.40577518453195904,
+  "downtime_from": "results/weather_results.json (short and long outages both within budget)"
+ },
+ "assumptions": {
+  "drift_sigma_db": 0.5,
+  "repair_db_per_span": 0.5,
+  "nf_ageing_db": 0.5,
+  "carrier_downtime": 1e-05
+ },
+ "distances": {
+  "SSMF (G.652)|80": {
+   "snr_bol_db": 20.280506426335055,
+   "snr_eol_db": 20.166015285971334,
+   "launch_dbm": 3.3101748017356014,
+   "margin_carrier_db": 2.13244539696192,
+   "margin_learning_db": 1.026874455315911,
+   "lane_carrier": {
+    "format": "32QAM/64QAM 75%",
+    "fec": "oFEC / SD-FEC (~25 %)",
+    "gbps": 1196.0,
+    "ber_bol": 1e-15,
+    "ber_eol": 1e-15
+   },
+   "lane_learning": {
+    "format": "64QAM",
+    "fec": "oFEC / SD-FEC (~25 %)",
+    "gbps": 1248.0,
+    "ber_bol": 1e-15,
+    "ber_eol": 1e-15
+   },
+   "gvals": {
+    "bf16, error-free, five nines": 74.75,
+    "5-bit, error-free, five nines": 227.8095238095238,
+    "5-bit, margin matched to training": 237.71428571428572,
+    "Shannon limit at the needed fidelity": 610.8655122471652
+   }
+  },
+  "SSMF (G.652)|300": {
+   "snr_bol_db": 18.892370178452357,
+   "snr_eol_db": 18.608630367165066,
+   "launch_dbm": 2.902392210072428,
+   "margin_carrier_db": 2.13244539696192,
+   "margin_learning_db": 1.026874455315911,
+   "lane_carrier": {
+    "format": "32QAM",
+    "fec": "oFEC / SD-FEC (~25 %)",
+    "gbps": 1040.0,
+    "ber_bol": 1e-15,
+    "ber_eol": 1e-15
+   },
+   "lane_learning": {
+    "format": "32QAM/64QAM 50%",
+    "fec": "oFEC / SD-FEC (~25 %)",
+    "gbps": 1144.0,
+    "ber_bol": 1e-15,
+    "ber_eol": 1e-15
+   },
+   "gvals": {
+    "bf16, error-free, five nines": 65.0,
+    "5-bit, error-free, five nines": 198.0952380952381,
+    "5-bit, margin matched to training": 217.9047619047619,
+    "Shannon limit at the needed fidelity": 564.3253175438736
+   }
+  },
+  "SSMF (G.652)|600": {
+   "snr_bol_db": 17.45606362947368,
+   "snr_eol_db": 17.050236149921602,
+   "launch_dbm": 2.8603224132528076,
+   "margin_carrier_db": 2.13244539696192,
+   "margin_learning_db": 1.026874455315911,
+   "lane_carrier": {
+    "format": "16QAM/32QAM 50%",
+    "fec": "oFEC / SD-FEC (~25 %)",
+    "gbps": 936.0,
+    "ber_bol": 1e-15,
+    "ber_eol": 1e-15
+   },
+   "lane_learning": {
+    "format": "32QAM",
+    "fec": "oFEC / SD-FEC (~25 %)",
+    "gbps": 1040.0,
+    "ber_bol": 1e-15,
+    "ber_eol": 1e-15
+   },
+   "gvals": {
+    "bf16, error-free, five nines": 58.5,
+    "5-bit, error-free, five nines": 178.28571428571428,
+    "5-bit, margin matched to training": 198.0952380952381,
+    "Shannon limit at the needed fidelity": 517.9837420565699
+   }
+  },
+  "SSMF (G.652)|1000": {
+   "snr_bol_db": 15.954431493236797,
+   "snr_eol_db": 15.460431032776786,
+   "launch_dbm": 2.9586972941296583,
+   "margin_carrier_db": 2.13244539696192,
+   "margin_learning_db": 1.026874455315911,
+   "lane_carrier": {
+    "format": "16QAM",
+    "fec": "oFEC / SD-FEC (~25 %)",
+    "gbps": 832.0,
+    "ber_bol": 1e-15,
+    "ber_eol": 1e-15
+   },
+   "lane_learning": {
+    "format": "16QAM/32QAM 25%",
+    "fec": "oFEC / SD-FEC (~25 %)",
+    "gbps": 884.0,
+    "ber_bol": 1e-15,
+    "ber_eol": 1e-15
+   },
+   "gvals": {
+    "bf16, error-free, five nines": 52.0,
+    "5-bit, error-free, five nines": 158.47619047619048,
+    "5-bit, margin matched to training": 168.38095238095238,
+    "Shannon limit at the needed fidelity": 471.0424914020319
+   }
+  },
+  "SSMF (G.652)|1500": {
+   "snr_bol_db": 14.524879100296225,
+   "snr_eol_db": 13.972372992226374,
+   "launch_dbm": 3.0715102918432624,
+   "margin_carrier_db": 2.13244539696192,
+   "margin_learning_db": 1.026874455315911,
+   "lane_carrier": {
+    "format": "8QAM/16QAM 50%",
+    "fec": "oFEC / SD-FEC (~25 %)",
+    "gbps": 728.0,
+    "ber_bol": 1e-15,
+    "ber_eol": 1e-15
+   },
+   "lane_learning": {
+    "format": "16QAM",
+    "fec": "oFEC / SD-FEC (~25 %)",
+    "gbps": 832.0,
+    "ber_bol": 1e-15,
+    "ber_eol": 1e-15
+   },
+   "gvals": {
+    "bf16, error-free, five nines": 45.5,
+    "5-bit, error-free, five nines": 138.66666666666666,
+    "5-bit, margin matched to training": 158.47619047619048,
+    "Shannon limit at the needed fidelity": 427.53468776993344
+   }
+  },
+  "SSMF (G.652)|2500": {
+   "snr_bol_db": 12.748698358347447,
+   "snr_eol_db": 12.145564221026921,
+   "launch_dbm": 2.9860666683115413,
+   "margin_carrier_db": 2.13244539696192,
+   "margin_learning_db": 1.026874455315911,
+   "lane_carrier": {
+    "format": "8QAM",
+    "fec": "oFEC / SD-FEC (~25 %)",
+    "gbps": 624.0,
+    "ber_bol": 1e-15,
+    "ber_eol": 1e-15
+   },
+   "lane_learning": {
+    "format": "8QAM/16QAM 25%",
+    "fec": "oFEC / SD-FEC (~25 %)",
+    "gbps": 676.0,
+    "ber_bol": 1e-15,
+    "ber_eol": 1e-15
+   },
+   "gvals": {
+    "bf16, error-free, five nines": 39.0,
+    "5-bit, error-free, five nines": 118.85714285714286,
+    "5-bit, margin matched to training": 128.76190476190476,
+    "Shannon limit at the needed fidelity": 374.92956428708135
+   }
+  },
+  "SSMF (G.652)|4000": {
+   "snr_bol_db": 10.794320464687432,
+   "snr_eol_db": 10.156180741062439,
+   "launch_dbm": 3.086645133850652,
+   "margin_carrier_db": 2.13244539696192,
+   "margin_learning_db": 1.026874455315911,
+   "lane_carrier": {
+    "format": "QPSK/8QAM 25%",
+    "fec": "oFEC / SD-FEC (~25 %)",
+    "gbps": 468.0,
+    "ber_bol": 1e-15,
+    "ber_eol": 1e-15
+   },
+   "lane_learning": {
+    "format": "QPSK/8QAM 50%",
+    "fec": "oFEC / SD-FEC (~25 %)",
+    "gbps": 520.0,
+    "ber_bol": 1e-15,
+    "ber_eol": 1e-15
+   },
+   "gvals": {
+    "bf16, error-free, five nines": 29.25,
+    "5-bit, error-free, five nines": 89.14285714285714,
+    "5-bit, margin matched to training": 99.04761904761905,
+    "Shannon limit at the needed fidelity": 319.10648696729214
+   }
+  },
+  "Hollow-core (DNANF)|80": {
+   "snr_bol_db": 20.981018823631494,
+   "snr_eol_db": 20.975738856479428,
+   "launch_dbm": 10.0,
+   "margin_carrier_db": 2.13244539696192,
+   "margin_learning_db": 1.026874455315911,
+   "lane_carrier": {
+    "format": "64QAM",
+    "fec": "oFEC / SD-FEC (~25 %)",
+    "gbps": 1248.0,
+    "ber_bol": 1e-15,
+    "ber_eol": 1e-15
+   },
+   "lane_learning": {
+    "format": "64QAM/128QAM 25%",
+    "fec": "oFEC / SD-FEC (~25 %)",
+    "gbps": 1300.0,
+    "ber_bol": 1e-15,
+    "ber_eol": 1e-15
+   },
+   "gvals": {
+    "bf16, error-free, five nines": 78.0,
+    "5-bit, error-free, five nines": 237.71428571428572,
+    "5-bit, margin matched to training": 247.61904761904762,
+    "Shannon limit at the needed fidelity": 635.1299667994307
+   }
+  },
+  "Hollow-core (DNANF)|300": {
+   "snr_bol_db": 20.934782807558857,
+   "snr_eol_db": 20.916564035578006,
+   "launch_dbm": 10.0,
+   "margin_carrier_db": 2.13244539696192,
+   "margin_learning_db": 1.026874455315911,
+   "lane_carrier": {
+    "format": "64QAM",
+    "fec": "oFEC / SD-FEC (~25 %)",
+    "gbps": 1248.0,
+    "ber_bol": 1e-15,
+    "ber_eol": 1e-15
+   },
+   "lane_learning": {
+    "format": "64QAM/128QAM 25%",
+    "fec": "oFEC / SD-FEC (~25 %)",
+    "gbps": 1300.0,
+    "ber_bol": 1e-15,
+    "ber_eol": 1e-15
+   },
+   "gvals": {
+    "bf16, error-free, five nines": 78.0,
+    "5-bit, error-free, five nines": 237.71428571428572,
+    "5-bit, margin matched to training": 247.61904761904762,
+    "Shannon limit at the needed fidelity": 633.3554150928273
+   }
+  },
+  "Hollow-core (DNANF)|600": {
+   "snr_bol_db": 20.87050540847635,
+   "snr_eol_db": 20.834675977578968,
+   "launch_dbm": 10.0,
+   "margin_carrier_db": 2.13244539696192,
+   "margin_learning_db": 1.026874455315911,
+   "lane_carrier": {
+    "format": "64QAM",
+    "fec": "oFEC / SD-FEC (~25 %)",
+    "gbps": 1248.0,
+    "ber_bol": 1e-15,
+    "ber_eol": 1e-15
+   },
+   "lane_learning": {
+    "format": "64QAM/128QAM 25%",
+    "fec": "oFEC / SD-FEC (~25 %)",
+    "gbps": 1300.0,
+    "ber_bol": 1e-15,
+    "ber_eol": 1e-15
+   },
+   "gvals": {
+    "bf16, error-free, five nines": 78.0,
+    "5-bit, error-free, five nines": 237.71428571428572,
+    "5-bit, margin matched to training": 247.61904761904762,
+    "Shannon limit at the needed fidelity": 630.900053118612
+   }
+  },
+  "Hollow-core (DNANF)|1000": {
+   "snr_bol_db": 20.7795602353934,
+   "snr_eol_db": 20.719648799856387,
+   "launch_dbm": 10.0,
+   "margin_carrier_db": 2.13244539696192,
+   "margin_learning_db": 1.026874455315911,
+   "lane_carrier": {
+    "format": "64QAM",
+    "fec": "oFEC / SD-FEC (~25 %)",
+    "gbps": 1248.0,
+    "ber_bol": 1e-15,
+    "ber_eol": 1e-15
+   },
+   "lane_learning": {
+    "format": "64QAM/128QAM 25%",
+    "fec": "oFEC / SD-FEC (~25 %)",
+    "gbps": 1300.0,
+    "ber_bol": 1e-15,
+    "ber_eol": 1e-15
+   },
+   "gvals": {
+    "bf16, error-free, five nines": 78.0,
+    "5-bit, error-free, five nines": 237.71428571428572,
+    "5-bit, margin matched to training": 247.61904761904762,
+    "Shannon limit at the needed fidelity": 627.451676956255
+   }
+  },
+  "Hollow-core (DNANF)|1500": {
+   "snr_bol_db": 20.662692599701803,
+   "snr_eol_db": 20.57295699434558,
+   "launch_dbm": 10.0,
+   "margin_carrier_db": 2.13244539696192,
+   "margin_learning_db": 1.026874455315911,
+   "lane_carrier": {
+    "format": "64QAM",
+    "fec": "oFEC / SD-FEC (~25 %)",
+    "gbps": 1248.0,
+    "ber_bol": 1e-15,
+    "ber_eol": 1e-15
+   },
+   "lane_learning": {
+    "format": "64QAM/128QAM 25%",
+    "fec": "oFEC / SD-FEC (~25 %)",
+    "gbps": 1300.0,
+    "ber_bol": 1e-15,
+    "ber_eol": 1e-15
+   },
+   "gvals": {
+    "bf16, error-free, five nines": 78.0,
+    "5-bit, error-free, five nines": 237.71428571428572,
+    "5-bit, margin matched to training": 247.61904761904762,
+    "Shannon limit at the needed fidelity": 623.055149333511
+   }
+  },
+  "Hollow-core (DNANF)|2500": {
+   "snr_bol_db": 20.458432789794223,
+   "snr_eol_db": 20.318238069425103,
+   "launch_dbm": 10.0,
+   "margin_carrier_db": 2.13244539696192,
+   "margin_learning_db": 1.026874455315911,
+   "lane_carrier": {
+    "format": "32QAM/64QAM 75%",
+    "fec": "oFEC / SD-FEC (~25 %)",
+    "gbps": 1196.0,
+    "ber_bol": 1e-15,
+    "ber_eol": 1e-15
+   },
+   "lane_learning": {
+    "format": "64QAM",
+    "fec": "oFEC / SD-FEC (~25 %)",
+    "gbps": 1248.0,
+    "ber_bol": 1e-15,
+    "ber_eol": 1e-15
+   },
+   "gvals": {
+    "bf16, error-free, five nines": 74.75,
+    "5-bit, error-free, five nines": 227.8095238095238,
+    "5-bit, margin matched to training": 237.71428571428572,
+    "Shannon limit at the needed fidelity": 615.4240109779976
+   }
+  },
+  "Hollow-core (DNANF)|4000": {
+   "snr_bol_db": 20.13919149852649,
+   "snr_eol_db": 19.92685605674721,
+   "launch_dbm": 10.0,
+   "margin_carrier_db": 2.13244539696192,
+   "margin_learning_db": 1.026874455315911,
+   "lane_carrier": {
+    "format": "32QAM/64QAM 50%",
+    "fec": "oFEC / SD-FEC (~25 %)",
+    "gbps": 1144.0,
+    "ber_bol": 1e-15,
+    "ber_eol": 1e-15
+   },
+   "lane_learning": {
+    "format": "64QAM",
+    "fec": "oFEC / SD-FEC (~25 %)",
+    "gbps": 1248.0,
+    "ber_bol": 1e-15,
+    "ber_eol": 1e-15
+   },
+   "gvals": {
+    "bf16, error-free, five nines": 71.5,
+    "5-bit, error-free, five nines": 217.9047619047619,
+    "5-bit, margin matched to training": 237.71428571428572,
+    "Shannon limit at the needed fidelity": 603.7066912494024
+   }
+  }
+ },
+ "model_check": {
+  "SSMF (G.652)|80": {
+   "optics_db": 20.1278873907823,
+   "spans_incoherent_db": 20.280506426335055,
+   "spans_db": 20.280506426335055,
+   "eps": 0.039470326253165725
+  },
+  "SSMF (G.652)|300": {
+   "optics_db": 18.554243624890507,
+   "spans_incoherent_db": 18.924528185842423,
+   "spans_db": 18.892370178452357,
+   "eps": 0.041925852000390465
+  },
+  "SSMF (G.652)|600": {
+   "optics_db": 16.999088879852717,
+   "spans_incoherent_db": 17.52601198776717,
+   "spans_db": 17.45606362947368,
+   "eps": 0.041925852000390465
+  },
+  "SSMF (G.652)|1000": {
+   "optics_db": 15.416792637807044,
+   "spans_incoherent_db": 16.05831843409096,
+   "spans_db": 15.954431493236797,
+   "eps": 0.04094605222218634
+  },
+  "SSMF (G.652)|1500": {
+   "optics_db": 13.937827470740555,
+   "spans_incoherent_db": 14.656280917240847,
+   "spans_db": 14.524879100296225,
+   "eps": 0.03996304193023229
+  },
+  "SSMF (G.652)|2500": {
+   "optics_db": 12.1363857510906,
+   "spans_incoherent_db": 12.920281253792412,
+   "spans_db": 12.748698358347447,
+   "eps": 0.040356632654990086
+  },
+  "SSMF (G.652)|4000": {
+   "optics_db": 10.165078710747569,
+   "spans_incoherent_db": 10.99602785536229,
+   "spans_db": 10.794320464687432,
+   "eps": 0.039470326253165725
+  },
+  "Hollow-core (DNANF)|80": {
+   "optics_db": 20.98097393267706,
+   "spans_incoherent_db": 20.981018823631494,
+   "spans_db": 20.981018823631494,
+   "eps": 0.07645582142604224
+  },
+  "Hollow-core (DNANF)|300": {
+   "optics_db": 20.934635774445567,
+   "spans_incoherent_db": 20.934806225561296,
+   "spans_db": 20.934782807558857,
+   "eps": 0.08092180178341297
+  },
+  "Hollow-core (DNANF)|600": {
+   "optics_db": 20.870240755046346,
+   "spans_incoherent_db": 20.87057664623711,
+   "spans_db": 20.87050540847635,
+   "eps": 0.08092180178341297
+  },
+  "Hollow-core (DNANF)|1000": {
+   "optics_db": 20.779158315278934,
+   "spans_incoherent_db": 20.77970180275335,
+   "spans_db": 20.7795602353934,
+   "eps": 0.07914337965034508
+  },
+  "Hollow-core (DNANF)|1500": {
+   "optics_db": 20.662139192377534,
+   "spans_incoherent_db": 20.66292532361134,
+   "spans_db": 20.662692599701803,
+   "eps": 0.0773543519981225
+  },
+  "Hollow-core (DNANF)|2500": {
+   "optics_db": 20.45762919564622,
+   "spans_incoherent_db": 20.458884058970067,
+   "spans_db": 20.458432789794223,
+   "eps": 0.07807124381429419
+  },
+  "Hollow-core (DNANF)|4000": {
+   "optics_db": 20.138088626303947,
+   "spans_incoherent_db": 20.13993759906663,
+   "spans_db": 20.13919149852649,
+   "eps": 0.07645582142604224
+  }
+ },
+ "walk_1000km": [
+  {
+   "item": "Launch power per channel (dBm)",
+   "value": 2.9586972941296583
+  },
+  {
+   "item": "SNR with amplifier noise only (dB)",
+   "value": 19.345315773696
+  },
+  {
+   "item": "Fibre nonlinearity (dB)",
+   "value": -1.7609125905568135
+  },
+  {
+   "item": "Transceiver noise (dB)",
+   "value": -1.6299716899023906
+  },
+  {
+   "item": "SNR at beginning of life (dB)",
+   "value": 15.954431493236797
+  },
+  {
+   "item": "Ageing: repairs and amplifier wear (dB)",
+   "value": -0.4940004604600112
+  },
+  {
+   "item": "SNR at end of life (dB)",
+   "value": 15.460431032776786
+  }
+ ],
+ "uneven_route_1000km": {
+  "span_km": [
+   80.7092974820154,
+   107.02782177955612,
+   58.649576763178025,
+   106.91896682823463,
+   68.70988712062913,
+   75.39958693835453,
+   99.6621556292265,
+   74.55194818214967,
+   82.97562126038358,
+   51.6535467945841,
+   95.2107865204884,
+   98.53080470119994
+  ],
+  "lumped_loss_db": 1.0,
+  "snr_bol_db": 14.444778989036887,
+  "launch_dbm": 4.1860130616038616,
+  "worst_span_ase_share": 0.18629294458255818
+ }
+}

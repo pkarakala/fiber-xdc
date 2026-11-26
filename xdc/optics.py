@@ -224,22 +224,28 @@ def hybrid_ber(mods, weights, snr_lin) -> float:
     return float(sum(w * qam_ber(m, snr_lin) for m, w in zip(mods, weights)))
 
 
-def best_lane(ls: LineSystem, max_post_ber: float, margin_db: float, fecs=None, max_bits=8):
-    """Highest-rate (format, FEC) whose post-FEC BER at end of life
-    (SNR - margin) stays <= max_post_ber. Returns dict with BOL/EOL BERs."""
+def best_lane_at_snr(snr_bol: float, snr_eol: float, symbol_rate_gbd: float, max_post_ber: float,
+                     fecs=None, max_bits=8):
+    """Highest-rate (format, FEC) whose post-FEC BER at the design SNR `snr_eol`
+    (linear) stays <= max_post_ber. `snr_bol` only sets the reported BOL BER."""
     fecs = fecs or (SD_FEC, HD_FEC, NO_FEC)
-    snr, _ = optimum_snr(ls)
-    eol = snr / 10 ** (margin_db / 10)
     best = None
     for fec in fecs:
         for name, bits, mods, w in hybrid_menu():
             if bits > max_bits:
                 continue
-            post_eol = post_fec_ber(hybrid_ber(mods, w, eol), fec)
+            post_eol = post_fec_ber(hybrid_ber(mods, w, snr_eol), fec)
             if post_eol > max_post_ber:
                 continue
-            rate = 2 * bits * ls.symbol_rate_gbd / (1 + fec.overhead)
+            rate = 2 * bits * symbol_rate_gbd / (1 + fec.overhead)
             if best is None or rate > best["gbps"]:
                 best = {"format": name, "fec": fec.name, "gbps": rate,
-                        "ber_bol": post_fec_ber(hybrid_ber(mods, w, snr), fec), "ber_eol": post_eol}
+                        "ber_bol": post_fec_ber(hybrid_ber(mods, w, snr_bol), fec), "ber_eol": post_eol}
     return best
+
+
+def best_lane(ls: LineSystem, max_post_ber: float, margin_db: float, fecs=None, max_bits=8):
+    """Highest-rate (format, FEC) whose post-FEC BER at end of life
+    (SNR - margin) stays <= max_post_ber. Returns dict with BOL/EOL BERs."""
+    snr, _ = optimum_snr(ls)
+    return best_lane_at_snr(snr, snr / 10 ** (margin_db / 10), ls.symbol_rate_gbd, max_post_ber, fecs, max_bits)
