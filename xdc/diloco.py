@@ -136,11 +136,23 @@ def run_diloco(cfg: DilocoConfig, link=None, task: Task | None = None,
     `one_stream` serializes each update as a single bit stream (all tensors
     back to back) instead of tensor by tensor, so an error burst can run across
     tensor boundaries the way it would on the wire.
-    """
-    rng = np.random.default_rng(cfg.seed)
-    send = make_sender(link, np.random.default_rng(cfg.seed + 10_000))
 
-    def send_all(ts):
+    `link` may also be a schedule (an object with `state(round, site)`, see
+    `xdc.weather`) so the link can change over time. A site whose link is DOWN
+    sits the round out: the hub averages the sites it can reach, and the site
+    is handed the current global parameters when it comes back (counted in
+    `resyncs`). Work a site does while cut off is discarded.
+    """
+    from .weather import DOWN
+    schedule = link if hasattr(link, "state") else None
+    rng = np.random.default_rng(cfg.seed)
+    link_rng = np.random.default_rng(cfg.seed + 10_000)
+    senders = {}
+
+    def send_all(ts, state):
+        if id(state) not in senders:
+            senders[id(state)] = make_sender(state, link_rng)
+        send = senders[id(state)]
         if not one_stream:
             return [send(t) for t in ts]
         got = send(np.concatenate([t.reshape(-1) for t in ts]))
@@ -155,9 +167,21 @@ def run_diloco(cfg: DilocoConfig, link=None, task: Task | None = None,
     step = [0] * cfg.k_sites
     res = RunResult()
     res.drift = []
+    res.resyncs = 0
+    res.rounds_missed = 0
+    cut_off = [False] * cfg.k_sites
     for rnd in range(cfg.outer_rounds):
         deltas = []
+        states = [schedule.state(rnd, s) if schedule else link for s in range(cfg.k_sites)]
         for s in range(cfg.k_sites):
+            if states[s] is DOWN:
+                cut_off[s] = True
+                res.rounds_missed += 1
+                continue
+            if cut_off[s]:
+                replicas[s] = [t.copy() for t in glob]
+                cut_off[s] = False
+                res.resyncs += 1
             start = replicas[s]
             local = [t.copy() for t in start]
             for _ in range(cfg.inner_steps):
@@ -173,9 +197,9 @@ def run_diloco(cfg: DilocoConfig, link=None, task: Task | None = None,
                     mh = m / (1 - b1 ** step[s])
                     vh = v / (1 - b2 ** step[s])
                     local[i] -= cfg.inner_lr * (mh / (np.sqrt(vh) + 1e-8) + cfg.weight_decay * local[i])
-            deltas.append(send_all([a - b for a, b in zip(start, local)]))            # uplink
+            deltas.append(send_all([a - b for a, b in zip(start, local)], states[s]))            # uplink
         update = []
-        for i in range(len(glob)):
+        for i in range(len(glob) if deltas else 0):   # no site reachable: no outer step
             d = np.mean([dl[i] for dl in deltas], axis=0)
             mom[i] = cfg.outer_momentum * mom[i] + d
             u = -cfg.outer_lr * (d + cfg.outer_momentum * mom[i])
@@ -183,10 +207,12 @@ def run_diloco(cfg: DilocoConfig, link=None, task: Task | None = None,
             update.append(u)
         resync = resync_every and (rnd + 1) % resync_every == 0
         for s in range(cfg.k_sites):                                                # downlink
+            if states[s] is DOWN or not deltas:
+                continue
             if resync:
                 replicas[s] = [t.copy() for t in glob]
             else:
-                replicas[s] = [r + u for r, u in zip(replicas[s], send_all(update))]
+                replicas[s] = [r + u for r, u in zip(replicas[s], send_all(update, states[s]))]
         num = sum(float(np.sum((replicas[s][i] - glob[i]) ** 2)) for s in range(cfg.k_sites) for i in range(len(glob)))
         den = cfg.k_sites * sum(float(np.sum(g ** 2)) for g in glob)
         res.drift.append((num / max(den, 1e-30)) ** 0.5)
