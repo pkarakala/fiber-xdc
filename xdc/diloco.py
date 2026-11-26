@@ -125,7 +125,7 @@ def make_sender(link, rng):
 
 
 def run_diloco(cfg: DilocoConfig, link=None, task: Task | None = None,
-               resync_every: int = 0) -> RunResult:
+               resync_every: int = 0, one_stream: bool = False) -> RunResult:
     """Hub-and-spoke DiLoCo with per-site replicas.
 
     The hub holds the authoritative parameters and outer optimizer. Sites send
@@ -133,9 +133,20 @@ def run_diloco(cfg: DilocoConfig, link=None, task: Task | None = None,
     applies it to its own replica, so downlink errors become replica drift.
     `resync_every` > 0 re-sends exact parameters on the protected lane every N
     rounds (its cost is accounted for in the planner).
+    `one_stream` serializes each update as a single bit stream (all tensors
+    back to back) instead of tensor by tensor, so an error burst can run across
+    tensor boundaries the way it would on the wire.
     """
     rng = np.random.default_rng(cfg.seed)
     send = make_sender(link, np.random.default_rng(cfg.seed + 10_000))
+
+    def send_all(ts):
+        if not one_stream:
+            return [send(t) for t in ts]
+        got = send(np.concatenate([t.reshape(-1) for t in ts]))
+        cuts = np.cumsum([t.size for t in ts])[:-1]
+        return [g.reshape(t.shape) for g, t in zip(np.split(got, cuts), ts)]
+
     task = task or Task(cfg.k_sites, seed=cfg.seed)
     glob = init_params(np.random.default_rng(cfg.seed + 1))
     replicas = [[t.copy() for t in glob] for _ in range(cfg.k_sites)]
@@ -162,7 +173,7 @@ def run_diloco(cfg: DilocoConfig, link=None, task: Task | None = None,
                     mh = m / (1 - b1 ** step[s])
                     vh = v / (1 - b2 ** step[s])
                     local[i] -= cfg.inner_lr * (mh / (np.sqrt(vh) + 1e-8) + cfg.weight_decay * local[i])
-            deltas.append([send(a - b) for a, b in zip(start, local)])            # uplink
+            deltas.append(send_all([a - b for a, b in zip(start, local)]))            # uplink
         update = []
         for i in range(len(glob)):
             d = np.mean([dl[i] for dl in deltas], axis=0)
@@ -175,7 +186,7 @@ def run_diloco(cfg: DilocoConfig, link=None, task: Task | None = None,
             if resync:
                 replicas[s] = [t.copy() for t in glob]
             else:
-                replicas[s] = [r + send(u) for r, u in zip(replicas[s], update)]
+                replicas[s] = [r + u for r, u in zip(replicas[s], send_all(update))]
         num = sum(float(np.sum((replicas[s][i] - glob[i]) ** 2)) for s in range(cfg.k_sites) for i in range(len(glob)))
         den = cfg.k_sites * sum(float(np.sum(g ** 2)) for g in glob)
         res.drift.append((num / max(den, 1e-30)) ** 0.5)
