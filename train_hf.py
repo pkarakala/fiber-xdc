@@ -10,6 +10,7 @@ directions cross `xdc.transport`, so the bit errors of each lane design hit the
 real model weights.
 """
 import argparse
+import gc
 import json
 import math
 import os
@@ -87,9 +88,28 @@ def evaluate(model, val, seq, bs, n_batches):
     for b in range(n_batches):
         x = torch.stack([val[(b * bs + j) * seq:(b * bs + j + 1) * seq] for j in range(bs)])
         x = x.to(model.device)
-        tot += model(input_ids=x, labels=x).loss.item()
+        tot += model(input_ids=x, labels=x, use_cache=False).loss.item()
     model.train()
     return tot / n_batches
+
+
+def release(model, opt):
+    """Free a site's optimizer state and gradients before the next site starts.
+
+    Only one site is on the GPU at a time, so nothing from the previous site may
+    stay behind: at 410M parameters each leftover AdamW state is 3.2 GB.
+    """
+    opt.state.clear()
+    model.zero_grad(set_to_none=True)
+    gc.collect()
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+
+
+def gpu_mem():
+    if not torch.cuda.is_available():
+        return ""
+    return f"  gpu {torch.cuda.memory_allocated() / 2**30:.1f} GB now, {torch.cuda.max_memory_allocated() / 2**30:.1f} GB peak"
 
 
 def run(name, link, a, tok_train, tok_val, init_vec, model):
@@ -112,16 +132,20 @@ def run(name, link, a, tok_train, tok_val, init_vec, model):
             load_flat(model, replicas[s])
             opt = torch.optim.AdamW(model.parameters(), lr=a.inner_lr, weight_decay=0.0)
             if state_paths[s] is not None:
-                opt.load_state_dict(torch.load(state_paths[s], map_location=model.device))
+                sd = torch.load(state_paths[s], map_location="cpu")    # load_state_dict moves it to the GPU
+                opt.load_state_dict(sd)
+                del sd
             for _ in range(a.inner_steps):
                 x = next(gens[s]).to(model.device)
-                loss = model(input_ids=x, labels=x).loss
+                loss = model(input_ids=x, labels=x, use_cache=False).loss
                 opt.zero_grad(set_to_none=True)
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
                 opt.step()
+                del loss, x
             state_paths[s] = os.path.join(state_dir, f"site{s}.pt")
             torch.save(opt.state_dict(), state_paths[s])
+            release(model, opt)
             del opt
             d += send(replicas[s] - flat(model)) / K                # uplink
         mom = a.outer_momentum * mom + d
@@ -131,7 +155,7 @@ def run(name, link, a, tok_train, tok_val, init_vec, model):
             replicas[s] = replicas[s] + send(upd)                   # downlink
         v = evaluate_vec(model, glob, tok_val, a)
         curve.append(v)
-        print(f"[{name}] round {rnd + 1}/{a.rounds} val loss {v:.4f}  ({time.time() - t0:.0f}s)", flush=True)
+        print(f"[{name}] round {rnd + 1}/{a.rounds} val loss {v:.4f}  ({time.time() - t0:.0f}s){gpu_mem()}", flush=True)
         if not math.isfinite(v) or v > 20:
             print(f"[{name}] diverged", flush=True)
             _cleanup(state_dir)
