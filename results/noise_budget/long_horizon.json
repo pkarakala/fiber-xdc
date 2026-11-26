@@ -1,0 +1,148 @@
+{
+ "rows": [
+  {
+   "link": "4-bit, error-free",
+   "rounds": 40,
+   "penalty_pct": 1.8355701578577632,
+   "penalty_sem": 0.24828161192852763,
+   "drift_pct": 4.6047042174998785,
+   "seeds": 8
+  },
+  {
+   "link": "4-bit, error-free",
+   "rounds": 160,
+   "penalty_pct": 10.193973945029173,
+   "penalty_sem": 1.6273441369454047,
+   "drift_pct": 6.769001462652953,
+   "seeds": 8
+  },
+  {
+   "link": "4-bit, error-free",
+   "rounds": 640,
+   "penalty_pct": 86.16157095544057,
+   "penalty_sem": 7.5308054932895905,
+   "drift_pct": 8.901699083161374,
+   "seeds": 8
+  },
+  {
+   "link": "4-bit, error-free + tracked downlink",
+   "rounds": 160,
+   "penalty_pct": -1.1047902079594274,
+   "penalty_sem": 1.3930924427574984,
+   "drift_pct": 0.0,
+   "seeds": 4
+  },
+  {
+   "link": "4-bit, error-free + tracked downlink",
+   "rounds": 640,
+   "penalty_pct": -2.332301442154624,
+   "penalty_sem": 1.163222021962927,
+   "drift_pct": 0.0,
+   "seeds": 4
+  },
+  {
+   "link": "5-bit, error-free",
+   "rounds": 160,
+   "penalty_pct": 4.331784588172788,
+   "penalty_sem": 2.4077699246018365,
+   "drift_pct": 4.456549247578418,
+   "seeds": 4
+  },
+  {
+   "link": "5-bit, error-free",
+   "rounds": 640,
+   "penalty_pct": 35.44272382648134,
+   "penalty_sem": 3.649717498802706,
+   "drift_pct": 6.534849675250416,
+   "seeds": 4
+  },
+  {
+   "link": "5-bit, error-free + tracked downlink",
+   "rounds": 160,
+   "penalty_pct": -1.37930519635312,
+   "penalty_sem": 2.1493698237403893,
+   "drift_pct": 0.0,
+   "seeds": 4
+  },
+  {
+   "link": "5-bit, error-free + tracked downlink",
+   "rounds": 640,
+   "penalty_pct": -2.9888165764324763,
+   "penalty_sem": 2.052908712522736,
+   "drift_pct": 0.0,
+   "seeds": 4
+  },
+  {
+   "link": "mx8, error-free",
+   "rounds": 40,
+   "penalty_pct": -0.3017190834404729,
+   "penalty_sem": 0.21027256454599624,
+   "drift_pct": 0.2477300058741487,
+   "seeds": 8
+  },
+  {
+   "link": "mx8, error-free",
+   "rounds": 160,
+   "penalty_pct": -0.7684581093082468,
+   "penalty_sem": 1.0034046424876872,
+   "drift_pct": 0.29816566912985115,
+   "seeds": 8
+  },
+  {
+   "link": "mx8, error-free",
+   "rounds": 640,
+   "penalty_pct": 0.391083804687846,
+   "penalty_sem": 1.738527627772496,
+   "drift_pct": 0.2592241668784877,
+   "seeds": 8
+  },
+  {
+   "link": "mx8, tiered lanes",
+   "rounds": 40,
+   "penalty_pct": 0.7762722153083795,
+   "penalty_sem": 0.34951665254645853,
+   "drift_pct": 3.4010520081041524,
+   "seeds": 8
+  },
+  {
+   "link": "mx8, tiered lanes",
+   "rounds": 160,
+   "penalty_pct": 4.336754535938301,
+   "penalty_sem": 1.3276626018305049,
+   "drift_pct": 4.195665636048882,
+   "seeds": 8
+  },
+  {
+   "link": "mx8, tiered lanes",
+   "rounds": 640,
+   "penalty_pct": 28.59878720995204,
+   "penalty_sem": 3.6872811399145813,
+   "drift_pct": 5.129174402811493,
+   "seeds": 8
+  },
+  {
+   "link": "mx8, tiered lanes + resync every 10",
+   "rounds": 40,
+   "penalty_pct": 0.11329351494764467,
+   "penalty_sem": 0.4668990770799399,
+   "drift_pct": 0.0,
+   "seeds": 8
+  },
+  {
+   "link": "mx8, tiered lanes + resync every 10",
+   "rounds": 160,
+   "penalty_pct": -0.6911766791370191,
+   "penalty_sem": 1.5443768047060031,
+   "drift_pct": 0.0,
+   "seeds": 8
+  },
+  {
+   "link": "mx8, tiered lanes + resync every 10",
+   "rounds": 640,
+   "penalty_pct": 0.9370107265195644,
+   "penalty_sem": 1.445158783425933,
+   "drift_pct": 0.0,
+   "seeds": 8
+  }
+ ]
+}

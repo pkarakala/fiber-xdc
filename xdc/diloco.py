@@ -117,6 +117,8 @@ def make_sender(link, rng):
     from .transport import BlockLinkErrors, TieredBlockLink, transmit_block, transmit_tiered
     if link is None:
         return lambda t: t.copy()
+    if callable(link):                      # an xdc.channels.Channel, or any tensor -> tensor
+        return link
     if isinstance(link, TieredBlockLink):
         return lambda t: transmit_tiered(t, link, rng)
     if isinstance(link, BlockLinkErrors):
@@ -125,14 +127,17 @@ def make_sender(link, rng):
 
 
 def run_diloco(cfg: DilocoConfig, link=None, task: Task | None = None,
-               resync_every: int = 0) -> RunResult:
+               resync_every: int = 0, track_downlink: bool = False) -> RunResult:
     """Hub-and-spoke DiLoCo with per-site replicas.
 
     The hub holds the authoritative parameters and outer optimizer. Sites send
     pseudo-gradients up; the hub sends the *outer update* down and each site
     applies it to its own replica, so downlink errors become replica drift.
     `resync_every` > 0 re-sends exact parameters on the protected lane every N
-    rounds (its cost is accounted for in the planner).
+    rounds. `track_downlink` makes the hub apply the update it broadcast as the
+    sites will decode it, not the update it meant to send. That removes replica
+    drift entirely, but only a deterministic link (quantization on an error-free
+    lane) lets the hub know what arrived; random link errors cannot be tracked.
     """
     rng = np.random.default_rng(cfg.seed)
     send = make_sender(link, np.random.default_rng(cfg.seed + 10_000))
@@ -167,15 +172,16 @@ def run_diloco(cfg: DilocoConfig, link=None, task: Task | None = None,
         for i in range(len(glob)):
             d = np.mean([dl[i] for dl in deltas], axis=0)
             mom[i] = cfg.outer_momentum * mom[i] + d
-            u = -cfg.outer_lr * (d + cfg.outer_momentum * mom[i])
-            glob[i] = glob[i] + u
-            update.append(u)
+            update.append(-cfg.outer_lr * (d + cfg.outer_momentum * mom[i]))
+        if track_downlink:
+            update = [send(u) for u in update]
+        glob = [g + u for g, u in zip(glob, update)]
         resync = resync_every and (rnd + 1) % resync_every == 0
         for s in range(cfg.k_sites):                                                # downlink
             if resync:
                 replicas[s] = [t.copy() for t in glob]
             else:
-                replicas[s] = [r + send(u) for r, u in zip(replicas[s], update)]
+                replicas[s] = [r + (u if track_downlink else send(u)) for r, u in zip(replicas[s], update)]
         num = sum(float(np.sum((replicas[s][i] - glob[i]) ** 2)) for s in range(cfg.k_sites) for i in range(len(glob)))
         den = cfg.k_sites * sum(float(np.sum(g ** 2)) for g in glob)
         res.drift.append((num / max(den, 1e-30)) ** 0.5)
