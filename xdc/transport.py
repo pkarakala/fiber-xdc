@@ -48,18 +48,70 @@ def from_bf16_bits(b: np.ndarray) -> np.ndarray:
     return (b.astype(np.uint32) << 16).view(np.float32)
 
 
-def _flip(bits: np.ndarray, mask: int, ber: float, rng: np.random.Generator) -> np.ndarray:
-    """Flip each bit selected by `mask` independently with probability `ber`."""
+@dataclass(frozen=True)
+class Burst:
+    """Error clustering on a lane, at a fixed long-run average BER.
+
+    Errors arrive in bursts of `mean_bits` consecutive wire bits; inside a
+    burst each bit is wrong with probability `density`. Between bursts the
+    lane is clean. The burst rate is set so the average BER is unchanged, so
+    a bursty lane and a scattered lane deliver the same number of bad bits and
+    differ only in where they land.
+
+      density 0.5    -> the receiver lost the signal (cycle slip, polarization
+                        transient, loss of lock): the bits are random.
+      density ~4e-3  -> an uncorrectable FEC codeword passed through as is
+                        (e.g. >15 bad symbols in one 5440-bit RS(544,514) word).
+
+    `geometric` draws burst lengths from a geometric distribution with that
+    mean (a Gilbert-Elliott channel); otherwise every burst is exactly
+    `mean_bits` long (a FEC frame).
+
+    Wire order: a lane carries its bit positions value by value, so a burst
+    lands on neighbouring values of the same tensor.
+    """
+    mean_bits: float = 1024.0
+    density: float = 0.5
+    geometric: bool = True
+
+
+def _burst_indices(total: int, ber: float, burst: Burst, rng: np.random.Generator) -> np.ndarray:
+    """Positions (0..total-1) of flipped bits on a bursty lane."""
+    ber = min(ber, burst.density)
+    n_bursts = rng.poisson(total * ber / (burst.mean_bits * burst.density))
+    if n_bursts == 0:
+        return np.empty(0, dtype=np.int64)
+    if burst.geometric:
+        lens = rng.geometric(1.0 / burst.mean_bits, size=n_bursts)
+    else:
+        lens = np.full(n_bursts, int(round(burst.mean_bits)), dtype=np.int64)
+    starts = rng.integers(0, total, size=n_bursts)
+    # the stream is treated as circular so every bit sees the same error rate
+    pos = np.repeat(starts, lens) + (np.arange(int(lens.sum())) - np.repeat(np.cumsum(lens) - lens, lens))
+    pos = pos[rng.random(pos.size) < burst.density] % total
+    return np.unique(pos)
+
+
+def _flip(bits: np.ndarray, mask: int, ber: float, rng: np.random.Generator,
+          burst: Burst | None = None) -> np.ndarray:
+    """Flip the bits selected by `mask` at average rate `ber`: independently
+    (default), or clustered as described by `burst`."""
     if ber <= 0:
         return bits
     out = bits.copy()
     n_bits = bin(mask).count("1")
     positions = [i for i in range(16) if (mask >> i) & 1]
     total = bits.size * n_bits
-    n_err = rng.binomial(total, min(ber, 0.5))
+    if burst is not None:
+        idx = _burst_indices(total, ber, burst, rng)
+        n_err = idx.size
+    else:
+        n_err = rng.binomial(total, min(ber, 0.5))
+        idx = None
     if n_err == 0:
         return out
-    idx = rng.integers(0, total, size=n_err)
+    if idx is None:
+        idx = rng.integers(0, total, size=n_err)
     elem = idx // n_bits
     bitpos = np.array(positions, dtype=np.uint16)[idx % n_bits]
     flat = out.reshape(-1)
@@ -73,17 +125,18 @@ class LinkErrors:
     protected_ber: float = 0.0
     tolerant_ber: float = 0.0
     split: BitPlaneSplit | None = BitPlaneSplit()   # None -> one lane carries everything
+    burst: Burst | None = None                      # None -> independent bit errors
 
 
 def transmit(x: np.ndarray, errs: LinkErrors, rng: np.random.Generator) -> np.ndarray:
     """Send a float tensor as bf16 through the two-lane link; return what arrives."""
     bits = to_bf16_bits(x)
     if errs.split is None:
-        bits = _flip(bits, 0xFFFF, errs.protected_ber, rng)
+        bits = _flip(bits, 0xFFFF, errs.protected_ber, rng, errs.burst)
     else:
         tmask = int(errs.split.tolerant_mask())
-        bits = _flip(bits, tmask, errs.tolerant_ber, rng)
-        bits = _flip(bits, 0xFFFF & ~tmask, errs.protected_ber, rng)
+        bits = _flip(bits, tmask, errs.tolerant_ber, rng, errs.burst)
+        bits = _flip(bits, 0xFFFF & ~tmask, errs.protected_ber, rng, errs.burst)
     y = from_bf16_bits(bits).reshape(x.shape)
     return y
 
@@ -139,11 +192,11 @@ def block_decode(scales, elems, n, shape):
     return v.reshape(-1)[:n].reshape(shape).astype(np.float32)
 
 
-def _flip8(bits: np.ndarray, mask: int, ber: float, rng) -> np.ndarray:
+def _flip8(bits: np.ndarray, mask: int, ber: float, rng, burst: Burst | None = None) -> np.ndarray:
     if ber <= 0 or mask == 0:
         return bits
     b16 = bits.astype(np.uint16)
-    return _flip(b16, mask, ber, rng).astype(np.uint8)
+    return _flip(b16, mask, ber, rng, burst).astype(np.uint8)
 
 
 @dataclass
@@ -151,6 +204,7 @@ class BlockLinkErrors:
     protected_ber: float = 0.0
     tolerant_ber: float = 0.0
     split: BlockSplit = BlockSplit()
+    burst: Burst | None = None
 
 
 def transmit_block(x: np.ndarray, errs: BlockLinkErrors, rng) -> np.ndarray:
@@ -158,9 +212,9 @@ def transmit_block(x: np.ndarray, errs: BlockLinkErrors, rng) -> np.ndarray:
     k = errs.split.protected_elem_bits
     prot_mask = (0xFF << (8 - k)) & 0xFF if k else 0
     tol_mask = 0xFF & ~prot_mask
-    scales = _flip8(scales, 0xFF, errs.protected_ber, rng)
-    elems = _flip8(elems, tol_mask, errs.tolerant_ber, rng)
-    elems = _flip8(elems, prot_mask, errs.protected_ber, rng)
+    scales = _flip8(scales, 0xFF, errs.protected_ber, rng, errs.burst)
+    elems = _flip8(elems, tol_mask, errs.tolerant_ber, rng, errs.burst)
+    elems = _flip8(elems, prot_mask, errs.protected_ber, rng, errs.burst)
     return block_decode(scales, elems, n, x.shape)
 
 
@@ -172,14 +226,15 @@ class TieredBlockLink:
     scale_ber: float = 0.0
     elem_ber: tuple = (0.0,) * 8
     block: int = 32
+    burst: Burst | None = None
 
 
 def transmit_tiered(x: np.ndarray, link: TieredBlockLink, rng) -> np.ndarray:
     scales, elems, n = block_encode(x, link.block)
-    scales = _flip8(scales, 0xFF, link.scale_ber, rng)
+    scales = _flip8(scales, 0xFF, link.scale_ber, rng, link.burst)
     by_ber = {}
     for j, b in enumerate(link.elem_ber):
         by_ber[b] = by_ber.get(b, 0) | (1 << j)
     for b, mask in by_ber.items():
-        elems = _flip8(elems, mask, b, rng)
+        elems = _flip8(elems, mask, b, rng, link.burst)
     return block_decode(scales, elems, n, x.shape)

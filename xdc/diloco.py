@@ -127,7 +127,8 @@ def make_sender(link, rng):
 
 
 def run_diloco(cfg: DilocoConfig, link=None, task: Task | None = None,
-               resync_every: int = 0, track_downlink: bool = False) -> RunResult:
+               resync_every: int = 0, track_downlink: bool = False,
+               one_stream: bool = False) -> RunResult:
     """Hub-and-spoke DiLoCo with per-site replicas.
 
     The hub holds the authoritative parameters and outer optimizer. Sites send
@@ -138,9 +139,32 @@ def run_diloco(cfg: DilocoConfig, link=None, task: Task | None = None,
     sites will decode it, not the update it meant to send. That removes replica
     drift entirely, but only a deterministic link (quantization on an error-free
     lane) lets the hub know what arrived; random link errors cannot be tracked.
+    `one_stream` serializes each update as a single bit stream (all tensors
+    back to back) instead of tensor by tensor, so an error burst can run across
+    tensor boundaries the way it would on the wire.
+
+    `link` may also be a schedule (an object with `state(round, site)`, see
+    `xdc.weather`) so the link can change over time. A site whose link is DOWN
+    sits the round out: the hub averages the sites it can reach, and the site
+    is handed the current global parameters when it comes back (counted in
+    `resyncs`). Work a site does while cut off is discarded.
     """
+    from .weather import DOWN
+    schedule = link if hasattr(link, "state") else None
     rng = np.random.default_rng(cfg.seed)
-    send = make_sender(link, np.random.default_rng(cfg.seed + 10_000))
+    link_rng = np.random.default_rng(cfg.seed + 10_000)
+    senders = {}
+
+    def send_all(ts, state):
+        if id(state) not in senders:
+            senders[id(state)] = make_sender(state, link_rng)
+        send = senders[id(state)]
+        if not one_stream:
+            return [send(t) for t in ts]
+        got = send(np.concatenate([t.reshape(-1) for t in ts]))
+        cuts = np.cumsum([t.size for t in ts])[:-1]
+        return [g.reshape(t.shape) for g, t in zip(np.split(got, cuts), ts)]
+
     task = task or Task(cfg.k_sites, seed=cfg.seed)
     glob = init_params(np.random.default_rng(cfg.seed + 1))
     replicas = [[t.copy() for t in glob] for _ in range(cfg.k_sites)]
@@ -149,9 +173,21 @@ def run_diloco(cfg: DilocoConfig, link=None, task: Task | None = None,
     step = [0] * cfg.k_sites
     res = RunResult()
     res.drift = []
+    res.resyncs = 0
+    res.rounds_missed = 0
+    cut_off = [False] * cfg.k_sites
     for rnd in range(cfg.outer_rounds):
         deltas = []
+        states = [schedule.state(rnd, s) if schedule else link for s in range(cfg.k_sites)]
         for s in range(cfg.k_sites):
+            if states[s] is DOWN:
+                cut_off[s] = True
+                res.rounds_missed += 1
+                continue
+            if cut_off[s]:
+                replicas[s] = [t.copy() for t in glob]
+                cut_off[s] = False
+                res.resyncs += 1
             start = replicas[s]
             local = [t.copy() for t in start]
             for _ in range(cfg.inner_steps):
@@ -167,21 +203,25 @@ def run_diloco(cfg: DilocoConfig, link=None, task: Task | None = None,
                     mh = m / (1 - b1 ** step[s])
                     vh = v / (1 - b2 ** step[s])
                     local[i] -= cfg.inner_lr * (mh / (np.sqrt(vh) + 1e-8) + cfg.weight_decay * local[i])
-            deltas.append([send(a - b) for a, b in zip(start, local)])            # uplink
+            deltas.append(send_all([a - b for a, b in zip(start, local)], states[s]))            # uplink
         update = []
-        for i in range(len(glob)):
+        for i in range(len(glob) if deltas else 0):   # no site reachable: no outer step
             d = np.mean([dl[i] for dl in deltas], axis=0)
             mom[i] = cfg.outer_momentum * mom[i] + d
             update.append(-cfg.outer_lr * (d + cfg.outer_momentum * mom[i]))
-        if track_downlink:
-            update = [send(u) for u in update]
-        glob = [g + u for g, u in zip(glob, update)]
+        if track_downlink and update:
+            assert schedule is None, "track_downlink needs one fixed, deterministic link"
+            update = send_all(update, link)
+        if update:
+            glob = [g + u for g, u in zip(glob, update)]
         resync = resync_every and (rnd + 1) % resync_every == 0
         for s in range(cfg.k_sites):                                                # downlink
+            if states[s] is DOWN or not deltas:
+                continue
             if resync:
                 replicas[s] = [t.copy() for t in glob]
             else:
-                replicas[s] = [r + (u if track_downlink else send(u)) for r, u in zip(replicas[s], update)]
+                replicas[s] = [r + u for r, u in zip(replicas[s], update if track_downlink else send_all(update, states[s]))]
         num = sum(float(np.sum((replicas[s][i] - glob[i]) ** 2)) for s in range(cfg.k_sites) for i in range(len(glob)))
         den = cfg.k_sites * sum(float(np.sum(g ** 2)) for g in glob)
         res.drift.append((num / max(den, 1e-30)) ** 0.5)

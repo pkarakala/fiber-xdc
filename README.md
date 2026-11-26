@@ -73,6 +73,81 @@ The gap to the ideal link never exceeded 0.09 % at any round. Two seeds is too f
 an error bar, so treat this as consistent with the 160M result, not as a tighter bound.
 Full curves: `results/hf_results_410m.json`, `results/hf_log_410m.txt`.
 
+## Bursty vs scattered link errors (toy task, 8 seeds)
+
+Real links do not fail one bit at a time: an uncorrected FEC codeword or a lost
+carrier lock corrupts a run of neighbouring bits. `xdc.transport.Burst` clusters
+errors while holding the average bit-error rate fixed, so the only thing that
+changes is where the bad bits land. `python3 exp_bursts.py` (~7 min on 4 cores)
+trains through scattered errors, random-data bursts of 64 / 1024 / 16384 bits, and
+uncorrected RS(544,514) frames (5440 bits, 0.4 % of them wrong).
+
+| Exposed bits | Scattered | Bursty, same average BER | Reading |
+| --- | --- | --- | --- |
+| mx8, 5 low magnitude bits, BER 1e-1 | +2.8 % loss | +1.3 % to +2.5 % | No measurable difference |
+| mx8, all 8 element bits, BER 1e-2 | +4.6 % | +6.1 % to +7.0 % | Bursts cost somewhat more (paired difference 1.6 to 2.5 points, se about 1) |
+| mx8, all 8 element bits, BER 3e-2 | +19 % | +23 % to +27 % | Same direction |
+| mx8 block scales, BER 1e-3 | 8 of 8 runs diverged | 7 of 8 (64 b), 4 of 8 (1 kb), 0 of 8 (16 kb) | Damage follows the number of error events, not the number of bad bits |
+| bf16, all bits, BER 1e-5 | 8 of 8 diverged | 8 of 8 (64 b), 3 of 8 (1 kb), 0 of 8 (16 kb) | Same |
+
+Two consequences for a link budget. For bits whose errors are bounded (mx8
+elements) the average BER is a fair currency: clustering changes the loss by tens
+of percent of the penalty, not by orders of magnitude. For bits whose errors are
+unbounded (block scales, bf16 exponents) BER is the wrong currency: one event is
+enough to wreck a run whether it flips 1 bit or 8000, so the budget line has to be
+an event rate (errored frames per sync), which is how FEC is already specified.
+
+Limits: the model has 22k parameters, so a 16 kb burst covers 9 % of an update and
+the rare-burst cells (hollow markers in the figure, under 3 expected bursts per
+run) are mostly luck. No receiver-side clipping or outlier rejection is applied.
+Burst lengths and densities are illustrative, not measured from a transceiver.
+Data: `results/burst_results.json`.
+
+![burst vs scattered](results/fig5_burst_vs_scattered.png)
+
+## A link that changes over time (toy task, 8 seeds, 80 rounds)
+
+`xdc/weather.py` makes the link move: slow SNR drift (mean-reverting, in dB), short
+dips, and hard outages. A site whose link is down sits the round out and is handed
+the current global model when it returns. `python3 exp_weather.py` (~8 min).
+
+How much downtime training tolerates (per-site link, extra final loss vs always up):
+
+| Share of rounds down | Short outages (about 1 round) | Long outages (about 8 rounds) |
+| --- | --- | --- |
+| 2 % | +0.8 % (se 1.3) | +0.4 % (se 1.0) |
+| 5 to 7 % | -0.2 % (se 1.1) | +1.6 % (se 0.8) |
+| 10 % | +2.4 % (se 1.1) | +3.8 % (se 1.7) |
+| 21 to 25 % | +6.7 % (se 1.7) | +15.9 % (se 3.9) |
+| 41 to 45 % | +18.6 % (se 2.6) | +39.8 % (se 10.7) |
+
+How much SNR margin a conventional error-free lane needs (1000 km SSMF, nominal SNR
+15.4 dB, drift correlation 10 rounds plus a 2 dB dip every 50 rounds on average):
+
+| Provisioned margin | Format, rate per wavelength | Calm link (drift 0.5 dB) | Rough link (drift 1 dB) |
+| --- | --- | --- | --- |
+| 3 dB (today) | 8QAM/16QAM 75 %, 780 Gb/s | 0.7 % down, +0.6 % (se 0.9) | 0.6 % down, +0.9 % (se 1.2) |
+| 2 dB | 16QAM, 832 Gb/s (+7 %) | 0.7 % down, +0.6 % (se 0.9) | 0.7 % down, +1.2 % (se 0.8) |
+| 1 dB | 16QAM/32QAM 25 %, 884 Gb/s (+13 %) | 0.9 % down, +0.6 % (se 0.7) | 3.1 % down, +1.4 % (se 1.5) |
+| 0.5 dB | 16QAM/32QAM 50 %, 936 Gb/s (+20 %) | 3.5 % down, +2.1 % (se 1.5) | 17 % down, +8.7 % (se 2.7) |
+| 0 dB | 16QAM/32QAM 75 %, 988 Gb/s (+27 %) | 28 % down, +14.8 % (se 3.2) | 36 % down, +31.7 % (se 8.5) |
+
+Reading: a few percent of downtime per site is inside the seed noise (about 1 %),
+and the same downtime hurts roughly twice as much when it comes in long outages.
+Carrier links are engineered for 99.99 % availability or better; this workload
+looks content with about 97 to 99 %. Spending that slack on margin buys 7 to 13 %
+more rate per wavelength here, with the safe margin set by about two standard
+deviations of the drift.
+
+Limits: toy model; time is counted in rounds, so the drift correlation time and
+outage lengths are free parameters, not measured values; a cut-off site's work is
+thrown away (no catch-up); the penalty at high downtime includes the lost compute,
+not only the lost communication; losses are compared at equal rounds, not equal
+wall-clock, so the faster link gets no credit for finishing sooner. Data:
+`results/weather_results.json`.
+
+![link weather](results/fig6_link_weather.png)
+
 ![capacity vs distance](results/fig2_capacity_vs_distance.png)
 
 ## Run
@@ -81,6 +156,9 @@ Full curves: `results/hf_results_410m.json`, `results/hf_log_410m.txt`.
 pip install -r requirements.txt
 python3 experiments.py --quick   # ~30 s smoke test
 python3 experiments.py           # full run, ~5 min on 4 cores -> results/
+python3 exp_bursts.py            # bursty vs scattered errors, ~7 min on 4 cores
+python3 exp_weather.py           # downtime and margin on a time-varying link, ~8 min
+python3 -m pytest -q tests       # unit tests
 python3 train_hf.py --rounds 15   # Pythia-70M through the link, ~80 min on 4 CPU cores
 python3 train_hf.py --model EleutherAI/pythia-160m --rounds 30 --seed 1 --only "fp32,end-of-life,stress" \
     --out results/hf_results_160m.json   # ~3 h per seed, needs ~10 GB RAM; reruns skip finished configs
@@ -98,6 +176,9 @@ python3 train_hf.py --model EleutherAI/pythia-410m --rounds 30 --device cuda \
 | `xdc/planner.py` | Significance-aware bit loading per tier; wall-clock / utilization model |
 | `train_hf.py` | DiLoCo on a Hugging Face causal LM (Pythia) with every inter-site update sent through the simulated link |
 | `kaggle/pythia410m_kaggle.ipynb` | Self-contained Kaggle notebook (writes `xdc/` and `train_hf.py`, runs 410M on a T4) |
+| `xdc/weather.py` | Time-varying link: SNR drift, dips, outages; conventional lane with a chosen margin; per-round link schedule |
+| `exp_weather.py` | Downtime tolerance and margin trade-off; writes `results/weather_results.json` and figure 6 |
+| `exp_bursts.py` | Bursty vs scattered errors at equal average BER; writes `results/burst_results.json` and figure 5 |
 | `experiments.py` | Experiments 0-4 from the design doc; writes `results/results.json` and figures |
 
 ## Experiments
