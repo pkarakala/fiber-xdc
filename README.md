@@ -55,6 +55,38 @@ The gap to the ideal link is smaller than the seed-to-seed spread of the ideal l
 itself (0.14 %), and it never exceeded 0.17 % at any round, so there is no sign of
 errors accumulating over 30 syncs. Full curves: `results/hf_results_160m.json`.
 
+## Bursty vs scattered link errors (toy task, 8 seeds)
+
+Real links do not fail one bit at a time: an uncorrected FEC codeword or a lost
+carrier lock corrupts a run of neighbouring bits. `xdc.transport.Burst` clusters
+errors while holding the average bit-error rate fixed, so the only thing that
+changes is where the bad bits land. `python3 exp_bursts.py` (~7 min on 4 cores)
+trains through scattered errors, random-data bursts of 64 / 1024 / 16384 bits, and
+uncorrected RS(544,514) frames (5440 bits, 0.4 % of them wrong).
+
+| Exposed bits | Scattered | Bursty, same average BER | Reading |
+| --- | --- | --- | --- |
+| mx8, 5 low magnitude bits, BER 1e-1 | +2.8 % loss | +1.3 % to +2.5 % | No measurable difference |
+| mx8, all 8 element bits, BER 1e-2 | +4.6 % | +6.1 % to +7.0 % | Bursts cost somewhat more (paired difference 1.6 to 2.5 points, se about 1) |
+| mx8, all 8 element bits, BER 3e-2 | +19 % | +23 % to +27 % | Same direction |
+| mx8 block scales, BER 1e-3 | 8 of 8 runs diverged | 7 of 8 (64 b), 4 of 8 (1 kb), 0 of 8 (16 kb) | Damage follows the number of error events, not the number of bad bits |
+| bf16, all bits, BER 1e-5 | 8 of 8 diverged | 8 of 8 (64 b), 3 of 8 (1 kb), 0 of 8 (16 kb) | Same |
+
+Two consequences for a link budget. For bits whose errors are bounded (mx8
+elements) the average BER is a fair currency: clustering changes the loss by tens
+of percent of the penalty, not by orders of magnitude. For bits whose errors are
+unbounded (block scales, bf16 exponents) BER is the wrong currency: one event is
+enough to wreck a run whether it flips 1 bit or 8000, so the budget line has to be
+an event rate (errored frames per sync), which is how FEC is already specified.
+
+Limits: the model has 22k parameters, so a 16 kb burst covers 9 % of an update and
+the rare-burst cells (hollow markers in the figure, under 3 expected bursts per
+run) are mostly luck. No receiver-side clipping or outlier rejection is applied.
+Burst lengths and densities are illustrative, not measured from a transceiver.
+Data: `results/burst_results.json`.
+
+![burst vs scattered](results/fig5_burst_vs_scattered.png)
+
 ![capacity vs distance](results/fig2_capacity_vs_distance.png)
 
 ## Run
@@ -63,6 +95,8 @@ errors accumulating over 30 syncs. Full curves: `results/hf_results_160m.json`.
 pip install -r requirements.txt
 python3 experiments.py --quick   # ~30 s smoke test
 python3 experiments.py           # full run, ~5 min on 4 cores -> results/
+python3 exp_bursts.py            # bursty vs scattered errors, ~7 min on 4 cores
+python3 -m pytest -q tests       # unit tests
 python3 train_hf.py --rounds 15   # Pythia-70M through the link, ~80 min on 4 CPU cores
 python3 train_hf.py --model EleutherAI/pythia-160m --rounds 30 --seed 1 --only "fp32,end-of-life,stress" \
     --out results/hf_results_160m.json   # ~3 h per seed, needs ~10 GB RAM; reruns skip finished configs
@@ -77,6 +111,7 @@ python3 train_hf.py --model EleutherAI/pythia-160m --rounds 30 --seed 1 --only "
 | `xdc/diloco.py` | NumPy DiLoCo across K non-IID sites, link errors on uplink and downlink |
 | `xdc/planner.py` | Significance-aware bit loading per tier; wall-clock / utilization model |
 | `train_hf.py` | DiLoCo on a Hugging Face causal LM (Pythia) with every inter-site update sent through the simulated link |
+| `exp_bursts.py` | Bursty vs scattered errors at equal average BER; writes `results/burst_results.json` and figure 5 |
 | `experiments.py` | Experiments 0-4 from the design doc; writes `results/results.json` and figures |
 
 ## Experiments
