@@ -173,6 +173,78 @@ class BlockQuant(Channel):
         return self.decode(scales, codes, n, x.shape)
 
 
+class MantissaQuant(Channel):
+    """Float-style code: sign and exponent of every value arrive exact, the mantissa is cut to M bits.
+
+    x = sign * 2**e * (1 + f) with f in [0, 1). Only f is compressed (or exposed
+    to bit errors), so no value can be wrong by more than a factor of two. This
+    is the per-value version of `BlockQuant`, which shares one exponent per block.
+
+    rounding: "nearest" reconstructs at the middle of the mantissa cell (M = 0
+              sends 1.5 * 2**e). "stochastic" rounds to a neighbouring cell edge
+              at random so the result is unbiased; rounding up from the top cell
+              lands on the next exponent, which the code can still express.
+    mant_ber: bit error rate on the mantissa bits only (nearest rounding).
+
+    The exponent is assumed entropy coded: `bits_per_value` is 1 sign bit, M
+    mantissa bits and the measured entropy of the exponents sent so far.
+    `raw_bits_per_value` charges a plain 8-bit exponent instead.
+    """
+
+    EXP_BITS_RAW = 8
+
+    def __init__(self, mant_bits: int, rng: np.random.Generator | None = None, rounding: str = "nearest",
+                 mant_ber: float = 0.0):
+        super().__init__()
+        if not 0 <= mant_bits <= 23:
+            raise ValueError("mant_bits must be in 0..23")
+        if rounding not in ("nearest", "stochastic"):
+            raise ValueError(f"unknown rounding {rounding!r}")
+        if (rounding == "stochastic" or mant_ber) and rng is None:
+            raise ValueError("bit errors and stochastic rounding need an rng")
+        if mant_ber and rounding != "nearest":
+            raise ValueError("mantissa bit errors are modelled for nearest rounding only")
+        self.mant_bits, self.rng, self.rounding, self.mant_ber = mant_bits, rng, rounding, mant_ber
+        self.name = f"mant{mant_bits}" + ("s" if rounding == "stochastic" else "")
+        self._exp_counts = np.zeros(512, np.int64)       # histogram of exponents; bin 0 holds exact zeros
+
+    @property
+    def exponent_entropy_bits(self) -> float:
+        n = self._exp_counts.sum()
+        if n == 0:
+            return 0.0
+        p = self._exp_counts[self._exp_counts > 0] / n
+        return float(-(p * np.log2(p)).sum())
+
+    @property
+    def bits_per_value(self) -> float:
+        return 1 + self.mant_bits + self.exponent_entropy_bits
+
+    @property
+    def raw_bits_per_value(self) -> float:
+        return 1 + self.mant_bits + self.EXP_BITS_RAW
+
+    def _send(self, x):
+        m, e = np.frexp(x.astype(np.float64))            # x = m * 2**e, |m| in [0.5, 1)
+        f = 2 * np.abs(m) - 1                            # mantissa fraction in [0, 1)
+        levels = 1 << self.mant_bits
+        if self.rounding == "nearest":
+            k = np.minimum(np.floor(f * levels), levels - 1).astype(np.uint32)
+            for j in range(self.mant_bits if self.mant_ber else 0):
+                flip_bits(k, j, self.mant_ber, self.rng)
+            q = (k + 0.5) / levels
+        else:
+            pos = f * levels
+            low = np.floor(pos)
+            q = (low + (self.rng.random(x.shape) < pos - low)) / levels      # may reach 1.0: next exponent
+        y = np.where(m == 0, 0.0, np.sign(m) * np.ldexp(1 + q, e - 1))
+        sent = np.where(m == 0, 0, np.clip(e + 256, 1, 511))                 # the exponent symbol on the wire
+        if self.rounding == "stochastic":
+            sent = np.where((q >= 1) & (m != 0), np.minimum(sent + 1, 511), sent)
+        self._exp_counts += np.bincount(sent.reshape(-1), minlength=512)
+        return y
+
+
 class Legacy(Channel):
     """Wrap one of the original link descriptions (mx8 tiers, bf16 lanes) so its SDR is measured."""
 
