@@ -1,0 +1,141 @@
+{
+ "run": "EleutherAI/pythia-70m seed 0",
+ "ideal_loss": 6.4950536953078375,
+ "rows": [
+  {
+   "group": "Fidelity",
+   "color": "#257de0",
+   "name": "noise 10 dB",
+   "penalty_pct": 0.1650924377907259,
+   "sdr_db": 9.999931129702006,
+   "rounds": 50,
+   "missed": 0.0
+  },
+  {
+   "group": "Fidelity",
+   "color": "#257de0",
+   "name": "noise 5 dB",
+   "penalty_pct": 0.23892388829580558,
+   "sdr_db": 4.999930860051238,
+   "rounds": 50,
+   "missed": 0.0
+  },
+  {
+   "group": "Fidelity",
+   "color": "#257de0",
+   "name": "noise 0 dB",
+   "penalty_pct": 0.4169232684636315,
+   "sdr_db": -6.991703036765522e-05,
+   "rounds": 50,
+   "missed": 0.0
+  },
+  {
+   "group": "Fidelity",
+   "color": "#257de0",
+   "name": "noise -10 dB",
+   "penalty_pct": 2.220341384623703,
+   "sdr_db": -10.000081618782426,
+   "rounds": 50,
+   "missed": 0.0
+  },
+  {
+   "group": "Fidelity",
+   "color": "#257de0",
+   "name": "1-bit",
+   "penalty_pct": -0.886040726869064,
+   "sdr_db": 6.699055560086786,
+   "rounds": 50,
+   "missed": 0.0
+  },
+  {
+   "group": "Availability",
+   "color": "#00b894",
+   "name": "down 5 %, outages ~1 round",
+   "penalty_pct": 0.9415717500583121,
+   "sdr_db": null,
+   "rounds": 50,
+   "missed": 0.07999999999999996
+  },
+  {
+   "group": "Availability",
+   "color": "#00b894",
+   "name": "down 20 %, outages ~1 round",
+   "penalty_pct": 2.2033686549614906,
+   "sdr_db": null,
+   "rounds": 50,
+   "missed": 0.21999999999999997
+  },
+  {
+   "group": "Availability",
+   "color": "#00b894",
+   "name": "down 20 %, outages ~8 rounds",
+   "penalty_pct": 2.3339466638473194,
+   "sdr_db": null,
+   "rounds": 50,
+   "missed": 0.21499999999999997
+  },
+  {
+   "group": "Integrity",
+   "color": "#f47230",
+   "name": "mx8, block scales at BER 1e-6, scattered",
+   "penalty_pct": null,
+   "sdr_db": -4.5293045229967,
+   "rounds": 1,
+   "missed": 0.0
+  },
+  {
+   "group": "Integrity",
+   "color": "#f47230",
+   "name": "mx8, block scales at BER 1e-6, bursts of 1 kb",
+   "penalty_pct": null,
+   "sdr_db": null,
+   "rounds": 28,
+   "missed": 0.0
+  },
+  {
+   "group": "Integrity",
+   "color": "#f47230",
+   "name": "mx8, element bits at BER 1e-2, scattered",
+   "penalty_pct": -0.11530515231963356,
+   "sdr_db": 10.679389936779735,
+   "rounds": 50,
+   "missed": 0.0
+  },
+  {
+   "group": "Integrity",
+   "color": "#f47230",
+   "name": "mx8, element bits at BER 1e-2, bursts of 1 kb",
+   "penalty_pct": 0.017533440006856083,
+   "sdr_db": 9.546630191321757,
+   "rounds": 50,
+   "missed": 0.0
+  }
+ ],
+ "prices_1000km_ssmf": {
+  "toy task need": {
+   "need": {
+    "sdr_db": 17.2,
+    "bits": 5,
+    "max_downtime": 0.02
+   },
+   "gvals": {
+    "bf16, error-free, five nines": 52.0,
+    "5-bit, error-free, five nines": 158.47619047619048,
+    "5-bit, margin matched to training": 168.38095238095238,
+    "Shannon limit at the needed fidelity": 471.09061941310404
+   }
+  },
+  "language model need, early training": {
+   "need": {
+    "sdr_db": 0.0,
+    "bits": 1,
+    "max_downtime": 0.05
+   },
+   "gvals": {
+    "bf16, error-free, five nines": 52.0,
+    "1-bit, error-free, five nines": 665.6,
+    "1-bit, margin matched to training": 748.8
+   }
+  }
+ }
+}

@@ -39,10 +39,48 @@ What this says, plainly:
   to errors) does not survive the fewer-bits baseline: a 5-bit update on a standard
   lane carries more at equal or lower loss. See `studies/README.md`.
 
-The numbers in the first table come from a 22k-parameter model. They show the
-method; they are not yet what a language model needs. The Pythia runs below used
-fine-tuning settings too gentle to tell links apart, so measuring the same three
-requirements on Pythia-70M trained from scratch is the next step.
+The numbers in the first table come from a 22k-parameter model trained to convergence.
+The next section repeats the measurement on a language model, where the need turns
+out far looser early in training.
+
+## What a language model needs (Pythia-70M from scratch)
+
+![What a language model needs from the link](results/lm_needs/fig_lm_needs.png)
+
+`train_lm.py` trains the Pythia-70M architecture from random weights on WikiText-2
+with DiLoCo (4 sites, 8 local steps, Nesterov outer step, 50 rounds) and sends every
+update through a measured channel. One seed, about 9 CPU-hours in total.
+
+| Requirement | Measured | Extra loss vs ideal |
+|---|---|---|
+| Fidelity | noise at 10, 5, 0 dB SDR | +0.2, +0.2, +0.4 % |
+| | noise at -10 dB SDR | +2.2 % |
+| | 1 bit per value, error-free, hub tracks what it sent | -0.9 % |
+| Availability | each site cut off 5 % of rounds | +0.9 % |
+| | 20 % of rounds, short or long outages | +2.2, +2.3 % |
+| Integrity | mx8 element bits at BER 1e-2, scattered or in bursts | -0.1, +0.0 % |
+| | mx8 block scales at BER 1e-6, scattered | broke at round 1 |
+| | mx8 block scales at BER 1e-6, bursts of 1 kb | broke at round 28 |
+
+What this says:
+
+- **Fidelity is almost free at this stage.** Noise as loud as the update itself is
+  inside the run-to-run noise (about 1 %; the 1-bit run came out 0.9 % *better*). A
+  sign per value plus a block scale is enough, which matches what sign-based
+  compression results would predict. Priced at 1000 km: 666 billion values/s per
+  wavelength against 52 for bf16 and 158 for the toy task's 5 bits.
+- **The scale bits are still a cliff.** The same model that shrugs off 0 dB noise
+  dies from a handful of flipped block scales. Bursts delayed the failure (fewer
+  error events for the same BER) but did not prevent it. Exponent-like bits need
+  exact delivery; mantissa-like bits need almost nothing.
+- **Downtime is tolerated in proportion.** 5 % is at the noise floor, 20 % costs
+  about 2 %, and outage length made no difference here.
+
+What it does not say: this is the first 400 steps per site, at a loss of 6.5, far
+from converged. The toy task needed 17 dB at convergence, so the need very likely
+tightens as training proceeds; the honest range today is 1 to 5 bits. One seed, so
+differences under about 1 % are not resolved. `python3 studies/lm_needs.py` redraws
+the figure and prices.
 
 ## How the budget is built
 
@@ -241,6 +279,7 @@ python3 train_hf.py --model EleutherAI/pythia-410m --rounds 30 --device cuda \
 | `xdc/transport.py` | bf16 / mx8 encoding, bit-exact error injection, two-lane and tiered links |
 | `xdc/diloco.py` | NumPy DiLoCo across K non-IID sites, link errors on uplink and downlink |
 | `xdc/planner.py` | Significance-aware bit loading per tier; wall-clock / utilization model |
+| `train_lm.py` | DiLoCo from scratch on a Pythia architecture through measured channels (noise, K-bit, outages, bursts); `studies/lm_needs.py` draws and prices the result |
 | `train_hf.py` | DiLoCo on a Hugging Face causal LM (Pythia) with every inter-site update sent through the simulated link |
 | `kaggle/pythia410m_kaggle.ipynb` | Self-contained Kaggle notebook (writes `xdc/` and `train_hf.py`, runs 410M on a T4) |
 | `xdc/weather.py` | Time-varying link: SNR drift, dips, outages; conventional lane with a chosen margin; per-round link schedule |
