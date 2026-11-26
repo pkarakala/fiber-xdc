@@ -41,9 +41,9 @@ TAIL = 3                 # final loss = mean of the last TAIL rounds
 def configs(quick: bool):
     """name -> dict(kind=..., ...). Order is the order they run in."""
     c = {"ideal": dict(kind="ideal")}
-    for s in ([10] if quick else [0, 5, 10]):
+    for s in ([10] if quick else [-10, 0, 5, 10]):
         c[f"noise {s} dB"] = dict(kind="awgn", sdr=s)
-    for k in ([4] if quick else [3, 4, 5]):
+    for k in ([4] if quick else [1, 2, 4]):
         c[f"{k}-bit"] = dict(kind="bq", bits=k, track=True)
     for q, length in ([(0.2, 1)] if quick else [(0.05, 1), (0.2, 1), (0.2, 8)]):
         c[f"down {q * 100:g} %, outages ~{length} round{'s' if length > 1 else ''}"] = dict(kind="down", q=q, length=length)
