@@ -56,6 +56,7 @@ update through a measured channel. One seed, about 9 CPU-hours in total.
 | Fidelity | noise at 10, 5, 0 dB SDR | +0.2, +0.2, +0.4 % |
 | | noise at -10 dB SDR | +2.2 % |
 | | 1 bit per value, error-free, hub tracks what it sent | -0.9 % |
+| | sign and exponent only (no mantissa), tracked | +0.7 % |
 | Availability | each site cut off 5 % of rounds | +0.9 % |
 | | 20 % of rounds, short or long outages | +2.2, +2.3 % |
 | Integrity | mx8 element bits at BER 1e-2, scattered or in bursts | -0.1, +0.0 % |
@@ -81,6 +82,38 @@ from converged. The toy task needed 17 dB at convergence, so the need very likel
 tightens as training proceeds; the honest range today is 1 to 5 bits. One seed, so
 differences under about 1 % are not resolved. `python3 studies/lm_needs.py` redraws
 the figure and prices.
+
+## Mantissa-only compression: where should the bits go?
+
+A researcher who worked on DiLoCo suggested a more general frame than "some lanes
+with lighter FEC": compress only the mantissa of the outer updates and keep sign and
+exponent exact. `xdc.channels.MantissaQuant` does that per value, and
+`studies/mantissa.py` compares it with the block format, which shares one exponent
+across 32 values.
+
+![Mantissa-only against block exponent](results/mantissa/fig_mantissa.png)
+
+| Measured | Block exponent | Per-value exponent, mantissa cut |
+|---|---|---|
+| Toy task, cheapest code within 1 % loss (8 seeds) | 5 bits, 5.25 bits/value | 1 mantissa bit, 5.6 bits/value |
+| Real Pythia-70M update, fidelity for the bits | 1.25 bits: 10.5 dB; 3.25 bits: 16 dB | 4.6 bits: 11.8 dB; 5.6 bits: 19 dB |
+| Pythia-70M training, 50 rounds, 1 seed | 1.25 bits/value: -0.9 % | 4.9 bits/value (no mantissa at all): +0.7 % |
+
+- **The rule holds.** With sign and exponent exact, training needs at most one
+  mantissa bit on the toy task and none on the language model. Mantissa bits also
+  shrug off errors: 7 mantissa bits at a 10 % bit error rate cost +0.4 %. No value
+  can be wrong by more than a factor of two, so nothing diverges.
+- **The price is the exponent.** Even with ideal entropy coding, a per-value exponent
+  costs 3.6 to 3.9 bits. Sharing it across a block costs 0.25 bits and loses little,
+  because neighbouring update values have similar size. On the real update a
+  1.25-bit block code delivers what the 4.6-bit per-value code does.
+- **So tiered lanes, fewer bits and mantissa cuts are one family:** protect the
+  scale information, spend almost nothing on the rest. The block format is the
+  cheap way to carry the scale; the open step is entropy coding below 1 bit per
+  value and a middle ground (exponent per small group).
+
+Limits: the toy runs do not track the downlink; the language-model numbers are one
+seed, early in training; the exponent entropy assumes an ideal coder.
 
 ## How the budget is built
 

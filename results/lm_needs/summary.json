@@ -48,6 +48,15 @@
    "missed": 0.0
   },
   {
+   "group": "Fidelity",
+   "color": "#257de0",
+   "name": "mantissa 0-bit",
+   "penalty_pct": 0.6765819173662813,
+   "sdr_db": 12.629313820418528,
+   "rounds": 50,
+   "missed": 0.0
+  },
+  {
    "group": "Availability",
    "color": "#00b894",
    "name": "down 5 %, outages ~1 round",
