@@ -55,6 +55,24 @@ The gap to the ideal link is smaller than the seed-to-seed spread of the ideal l
 itself (0.14 %), and it never exceeded 0.17 % at any round, so there is no sign of
 errors accumulating over 30 syncs. Full curves: `results/hf_results_160m.json`.
 
+## Pythia-410M (Kaggle T4 GPU, 2 seeds)
+
+Same setup with `EleutherAI/pythia-410m` (405M parameters), 30 sync rounds of 8 local
+steps, run on a free Kaggle T4 with `kaggle/pythia410m_kaggle.ipynb`. Loss on the ideal
+link falls from 3.8097 to 3.10. The notebook stops starting new configs after 8.5 h, so
+seed 1 has only the ideal link and the end-of-life tiered link.
+
+| Link | Final validation loss, seed 0 | Seed 1 | vs ideal, seed 0 / seed 1 |
+| --- | --- | --- | --- |
+| fp32, ideal link | 3.0988 | 3.0986 | baseline |
+| Tiered lanes at 1000 km end-of-life BER | 3.0976 | 3.1006 | -0.04 % / +0.07 % |
+| Tiered lanes, stress (LSBs 1e-1, mid 1e-2, sign+MSB 1e-3) | 3.0988 | not run | -0.00 % |
+| bf16, every bit exposed at BER 1e-6 | 1.1e33 | not run | diverged in round 1 |
+
+The gap to the ideal link never exceeded 0.09 % at any round. Two seeds is too few for
+an error bar, so treat this as consistent with the 160M result, not as a tighter bound.
+Full curves: `results/hf_results_410m.json`, `results/hf_log_410m.txt`.
+
 ## Bursty vs scattered link errors (toy task, 8 seeds)
 
 Real links do not fail one bit at a time: an uncorrected FEC codeword or a lost
@@ -144,6 +162,8 @@ python3 -m pytest -q tests       # unit tests
 python3 train_hf.py --rounds 15   # Pythia-70M through the link, ~80 min on 4 CPU cores
 python3 train_hf.py --model EleutherAI/pythia-160m --rounds 30 --seed 1 --only "fp32,end-of-life,stress" \
     --out results/hf_results_160m.json   # ~3 h per seed, needs ~10 GB RAM; reruns skip finished configs
+python3 train_hf.py --model EleutherAI/pythia-410m --rounds 30 --device cuda \
+    --out results/hf_results_410m.json   # ~1.2 h (ideal) to ~2.2 h (tiered) per config on a T4
 ```
 
 ## Layout
@@ -155,6 +175,7 @@ python3 train_hf.py --model EleutherAI/pythia-160m --rounds 30 --seed 1 --only "
 | `xdc/diloco.py` | NumPy DiLoCo across K non-IID sites, link errors on uplink and downlink |
 | `xdc/planner.py` | Significance-aware bit loading per tier; wall-clock / utilization model |
 | `train_hf.py` | DiLoCo on a Hugging Face causal LM (Pythia) with every inter-site update sent through the simulated link |
+| `kaggle/pythia410m_kaggle.ipynb` | Self-contained Kaggle notebook (writes `xdc/` and `train_hf.py`, runs 410M on a T4) |
 | `xdc/weather.py` | Time-varying link: SNR drift, dips, outages; conventional lane with a chosen margin; per-round link schedule |
 | `exp_weather.py` | Downtime tolerance and margin trade-off; writes `results/weather_results.json` and figure 6 |
 | `exp_bursts.py` | Bursty vs scattered errors at equal average BER; writes `results/burst_results.json` and figure 5 |

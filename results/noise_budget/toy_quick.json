@@ -1,0 +1,166 @@
+{
+ "meta": {
+  "seeds": [
+   0,
+   1
+  ],
+  "outer_rounds": 10,
+  "tail_rounds": 5,
+  "noise_floor_pct": 0.15150797134075852,
+  "fp32_final_loss": {
+   "0": 0.6839376330375672,
+   "1": 0.6173968434333801
+  },
+  "link": {
+   "distance_km": 1000.0,
+   "symbol_rate_gbd": 130.0,
+   "snr_bol_db": 15.416792637807044,
+   "snr_eol_db": 12.416792637807044,
+   "error_free": {
+    "format": "8QAM/16QAM 75%",
+    "fec": "oFEC / SD-FEC (~25 %)",
+    "gbps": 780.0,
+    "ber_bol": 1e-15,
+    "ber_eol": 1e-15
+   },
+   "scale_lane": {
+    "format": "QPSK",
+    "fec": "oFEC / SD-FEC (~25 %)",
+    "gbps": 416.0,
+    "ber_bol": 1e-15,
+    "ber_eol": 1e-15
+   },
+   "tiered_effective_gbps": 937.2530120481928
+  }
+ },
+ "cases": [
+  {
+   "name": "fp32",
+   "family": "ideal",
+   "penalty_pct": 0.0,
+   "penalty_sem": 0.0,
+   "penalty_median": 0.0,
+   "diverged": 0,
+   "runs": 2,
+   "sdr_db": null
+  },
+  {
+   "name": "noise +0 dB",
+   "family": "awgn",
+   "sdr": 0,
+   "penalty_pct": 25.818734209197846,
+   "penalty_sem": 0.9855204236600912,
+   "penalty_median": 25.818734209197846,
+   "diverged": 0,
+   "runs": 2,
+   "sdr_db": 0.0037783154587721934
+  },
+  {
+   "name": "noise +10 dB",
+   "family": "awgn",
+   "sdr": 10,
+   "penalty_pct": 3.096622485782763,
+   "penalty_sem": 0.02424401378539054,
+   "penalty_median": 3.096622485782763,
+   "diverged": 0,
+   "runs": 2,
+   "sdr_db": 10.004470308157686
+  },
+  {
+   "name": "noise +20 dB",
+   "family": "awgn",
+   "sdr": 20,
+   "penalty_pct": 0.7370484604284577,
+   "penalty_sem": 0.2178945634029983,
+   "penalty_median": 0.7370484604284577,
+   "diverged": 0,
+   "runs": 2,
+   "sdr_db": 20.004542859747474
+  },
+  {
+   "name": "analog mapping",
+   "family": "analog",
+   "sdr": 12.658865001193458,
+   "gvals": 520.0,
+   "penalty_pct": 1.9321882826648262,
+   "penalty_sem": 0.02022485102540772,
+   "penalty_median": 1.9321882826648262,
+   "diverged": 0,
+   "runs": 2,
+   "sdr_db": 12.663348716130582
+  },
+  {
+   "name": "2-bit, error-free",
+   "family": "bq",
+   "bits": 2,
+   "gvals": 346.6666666666667,
+   "penalty_pct": 18.436836625618835,
+   "penalty_sem": 1.690503643398177,
+   "penalty_median": 18.436836625618835,
+   "diverged": 0,
+   "runs": 2,
+   "sdr_db": 9.308198702603095
+  },
+  {
+   "name": "4-bit, error-free",
+   "family": "bq",
+   "bits": 4,
+   "gvals": 183.52941176470588,
+   "penalty_pct": 1.5324646120128627,
+   "penalty_sem": 0.4022923547428059,
+   "penalty_median": 1.5324646120128627,
+   "diverged": 0,
+   "runs": 2,
+   "sdr_db": 19.075504342868314
+  },
+  {
+   "name": "8-bit, error-free",
+   "family": "bq",
+   "bits": 8,
+   "gvals": 94.54545454545455,
+   "penalty_pct": 0.10000337216128363,
+   "penalty_sem": 0.07575398567037926,
+   "penalty_median": 0.10000337216128363,
+   "diverged": 0,
+   "runs": 2,
+   "sdr_db": 38.9184484032302
+  },
+  {
+   "name": "4-bit, payload BER 0.02",
+   "family": "bq+ber",
+   "bits": 4,
+   "ber": 0.01907138777808891,
+   "design_ber": 0.02,
+   "lane": "8QAM/16QAM 75%, Uncoded",
+   "gvals": 212.60647359454856,
+   "penalty_pct": 4.8347271714061835,
+   "penalty_sem": 0.3447286186064602,
+   "penalty_median": 4.8347271714061835,
+   "diverged": 0,
+   "runs": 2,
+   "sdr_db": 8.755347609017146
+  },
+  {
+   "name": "mx8, error-free",
+   "family": "mx8",
+   "gvals": 94.54545454545455,
+   "penalty_pct": 0.12531572430772298,
+   "penalty_sem": 0.13224060290055184,
+   "penalty_median": 0.12531572430772298,
+   "diverged": 0,
+   "runs": 2,
+   "sdr_db": 41.86275366140856
+  },
+  {
+   "name": "mx8, tiered lanes",
+   "family": "mx8",
+   "gvals": 113.60642570281125,
+   "penalty_pct": 0.5166473031887553,
+   "penalty_sem": 0.22886831254532722,
+   "penalty_median": 0.5166473031887553,
+   "diverged": 0,
+   "runs": 2,
+   "sdr_db": 18.809647216108743
+  }
+ ]
+}
