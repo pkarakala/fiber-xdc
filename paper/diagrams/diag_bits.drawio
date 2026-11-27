@@ -1,0 +1,24 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="diag_bits" id="diag_bits">
+    <mxGraphModel dx="336" dy="150" grid="1" gridSize="10" page="0" math="0" shadow="0">
+      <root>
+      <mxCell id="0"/>
+      <mxCell id="1" parent="0"/>
+      <mxCell id="t1" value="bf16: 16 bits per value" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=9.5;fontColor=#333333;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="4" y="0" width="328" height="16" as="geometry"/></mxCell>
+      <mxCell id="s" value="sign" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=8.5;fontStyle=0;dashed=0;" vertex="1" parent="1"><mxGeometry x="4" y="18" width="28" height="26" as="geometry"/></mxCell>
+      <mxCell id="e" value="exponent, 8 bits" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=9;fontStyle=0;dashed=0;" vertex="1" parent="1"><mxGeometry x="32" y="18" width="120" height="26" as="geometry"/></mxCell>
+      <mxCell id="m" value="mantissa, 7 bits" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=9;fontStyle=0;dashed=0;" vertex="1" parent="1"><mxGeometry x="152" y="18" width="180" height="26" as="geometry"/></mxCell>
+      <mxCell id="t2" value="Block code: K + 0.25 bits per value" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=9.5;fontColor=#333333;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="4" y="54" width="328" height="16" as="geometry"/></mxCell>
+      <mxCell id="sc" value="scale, 8 bits&lt;br&gt;per 32 values" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=8.5;fontStyle=0;dashed=0;" vertex="1" parent="1"><mxGeometry x="4" y="72" width="74" height="30" as="geometry"/></mxCell>
+      <mxCell id="v0" value="value 1&lt;br&gt;K bits" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=8.5;fontStyle=0;dashed=0;" vertex="1" parent="1"><mxGeometry x="78" y="72" width="70" height="30" as="geometry"/></mxCell>
+      <mxCell id="v1" value="value 2&lt;br&gt;K bits" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=8.5;fontStyle=0;dashed=0;" vertex="1" parent="1"><mxGeometry x="148" y="72" width="70" height="30" as="geometry"/></mxCell>
+      <mxCell id="v2" value="..." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=8.5;fontStyle=0;dashed=0;" vertex="1" parent="1"><mxGeometry x="218" y="72" width="44" height="30" as="geometry"/></mxCell>
+      <mxCell id="v3" value="value 32&lt;br&gt;K bits" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=8.5;fontStyle=0;dashed=0;" vertex="1" parent="1"><mxGeometry x="262" y="72" width="70" height="30" as="geometry"/></mxCell>
+      <mxCell id="k1" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=10;fontStyle=0;dashed=0;" vertex="1" parent="1"><mxGeometry x="4" y="116" width="12" height="12" as="geometry"/></mxCell>
+      <mxCell id="k1t" value="error is unbounded: must arrive exactly" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=9;fontColor=#333333;fontStyle=0;" vertex="1" parent="1"><mxGeometry x="22" y="112" width="310" height="20" as="geometry"/></mxCell>
+      <mxCell id="k2" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;fontStyle=0;dashed=0;" vertex="1" parent="1"><mxGeometry x="4" y="134" width="12" height="12" as="geometry"/></mxCell>
+      <mxCell id="k2t" value="error is bounded: acts like noise of equal power" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=9;fontColor=#333333;fontStyle=0;" vertex="1" parent="1"><mxGeometry x="22" y="130" width="310" height="20" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
