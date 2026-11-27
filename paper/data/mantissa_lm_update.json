@@ -1,0 +1,62 @@
+{
+ "meta": {
+  "model": "EleutherAI/pythia-70m",
+  "values": 70426624,
+  "round": 6,
+  "loss": 7.359804630279541,
+  "kurtosis": 3.299147844314575,
+  "zeros_frac": 1.1217348711759916e-06
+ },
+ "codes": [
+  {
+   "name": "block, 1 bits",
+   "bits_per_value": 1.25,
+   "sdr_db": 10.453154700075142
+  },
+  {
+   "name": "block, 2 bits",
+   "bits_per_value": 2.25,
+   "sdr_db": 8.642227180873746
+  },
+  {
+   "name": "block, 3 bits",
+   "bits_per_value": 3.25,
+   "sdr_db": 15.97831746008139
+  },
+  {
+   "name": "block, 4 bits",
+   "bits_per_value": 4.25,
+   "sdr_db": 20.185685162195877
+  },
+  {
+   "name": "block, 5 bits",
+   "bits_per_value": 5.25,
+   "sdr_db": 25.12189267565264
+  },
+  {
+   "name": "block, 6 bits",
+   "bits_per_value": 6.25,
+   "sdr_db": 30.205460952916823
+  },
+  {
+   "name": "mantissa, 0 bits",
+   "bits_per_value": 4.597190303673444,
+   "sdr_db": 11.755078334303185
+  },
+  {
+   "name": "mantissa, 1 bits",
+   "bits_per_value": 5.597190303673444,
+   "sdr_db": 18.98316925100597
+  },
+  {
+   "name": "mantissa, 2 bits",
+   "bits_per_value": 6.597190303673444,
+   "sdr_db": 25.079489682940835
+  },
+  {
+   "name": "mantissa, 3 bits",
+   "bits_per_value": 7.597190303673444,
+   "sdr_db": 31.054995046209765
+  }
+ ]
+}
