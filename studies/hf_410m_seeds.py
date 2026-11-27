@@ -1,6 +1,8 @@
-"""Pythia-410M through the simulated link, all 8 seeds: combine, summarise, draw.
+"""Pythia-410M (8 seeds) and Pythia-1B (2 seeds) through the simulated link: combine, summarise, draw.
 
-    python3 studies/hf_410m_seeds.py     # seconds, no training
+    python3 studies/hf_410m_seeds.py              # 410M; seconds, no training
+    python3 studies/hf_410m_seeds.py --model 1b   # 1B: results/pod/hf_results_1b_seed{0,1}.json
+                                                  # -> results/hf_1b/
 
 Reads results/hf_results_410m.json (seeds 0 and 1, Kaggle T4) and
 results/pod/hf_results_410m_seed{2..7}.json (UCSB Pod cluster, V100).
@@ -11,6 +13,7 @@ seed (same data order, same starting weights), in percent of the ideal loss.
 """
 from __future__ import annotations
 
+import argparse
 import json
 import math
 from pathlib import Path
@@ -21,7 +24,6 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "results" / "hf_410m"
 INK, INK2, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
 BLUE, ORANGE, AQUA = "#257de0", "#f47230", "#00b894"
 IDEAL = "fp32 (ideal link)"
@@ -35,10 +37,12 @@ YMAX = 0.3
 T975 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365}   # two-sided 95 %, by degrees of freedom
 
 
-def load():
-    """{seed: {link name: run}} from the Kaggle file and the per-seed Pod files."""
+def load(model):
+    """{seed: {link name: run}} from the Kaggle file (410M only) and the per-seed Pod files."""
     seeds = {}
-    files = [ROOT / "results/hf_results_410m.json"] + sorted((ROOT / "results/pod").glob("hf_results_410m_seed*.json"))
+    files = sorted((ROOT / "results/pod").glob(f"hf_results_{model}_seed*.json"))
+    if model == "410m":
+        files = [ROOT / "results/hf_results_410m.json"] + files
     for f in files:
         for entry in json.loads(f.read_text()).values():
             seed = entry["args"]["seed"]
@@ -57,7 +61,12 @@ def stats(x):
 
 
 def main():
-    seeds = load()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--model", choices=["410m", "1b"], default="410m")
+    model = ap.parse_args().model
+    OUT = ROOT / "results" / f"hf_{model}"
+    seeds = load(model)
+    few = len(seeds) < 3          # too few seeds for an interval worth drawing
     ideal_final = {s: d["runs"][IDEAL]["curve"][-1] for s, d in seeds.items()}
     summary = dict(
         seeds={s: d["source"] for s, d in seeds.items()},
@@ -104,18 +113,25 @@ def main():
         g = summary["links"][name]["gap_pct"]
         ax1.scatter(i + rng.uniform(-0.16, 0.16, len(have)), gaps[:, -1], s=34, color=c, alpha=0.55,
                     edgecolor="white", lw=1, zorder=3)
-        ax1.errorbar(i + 0.3, g["mean"], yerr=g["ci95"], fmt="D", ms=6, color=INK, capsize=4, lw=1.4, zorder=4)
-        ax1.text(i + 0.36, g["mean"] + g["ci95"] + 0.012, f"{g['mean']:+.3f} %\n±{g['ci95']:.3f}", fontsize=8.5,
-                 color=INK, ha="center", va="bottom")
+        if few:
+            ax1.plot(i + 0.3, g["mean"], "D", ms=6, color=INK, zorder=4)
+            ax1.text(i + 0.36, g["mean"] + 0.02, f"{g['mean']:+.3f} %", fontsize=8.5, color=INK, ha="center", va="bottom")
+        else:
+            ax1.errorbar(i + 0.3, g["mean"], yerr=g["ci95"], fmt="D", ms=6, color=INK, capsize=4, lw=1.4, zorder=4)
+            ax1.text(i + 0.36, g["mean"] + g["ci95"] + 0.012, f"{g['mean']:+.3f} %\n±{g['ci95']:.3f}", fontsize=8.5,
+                     color=INK, ha="center", va="bottom")
         ax1.text(i + 0.07, -0.03, f"{label}\n{g['n']} seeds", fontsize=8.5, color=INK2, ha="center", va="top",
                  transform=ax1.get_xaxis_transform())
     ax1.set_xticks([]); ax1.set_xlim(-0.5, len(LINKS) - 0.3); ax1.set_ylim(-YMAX, YMAX)
     ax1.set_ylabel("Final loss vs ideal link, same seed (%)", color=INK2, fontsize=9)
-    ax1.set_title("1. After 30 syncs: no gap we can measure", fontsize=10.5, color=INK, loc="left")
-    ax1.text(-0.45, band - 0.008, "grey band: how much the ideal link itself moves from seed to seed (±1 sd)",
+    ax1.set_title("1. After 30 syncs: gaps under 0.1 %, two seeds cannot say more" if few else "1. After 30 syncs: no gap we can measure", fontsize=10.5, color=INK, loc="left")
+    ax1.text(-0.45, YMAX - 0.012, "grey band: how much the ideal link itself moves from seed to seed (±1 sd" + (", from 2 seeds only)" if few else ")"),
              fontsize=8, color=INK2, ha="left", va="top")
     ax1.plot([], [], "o", color=INK2, alpha=0.55, label="one seed")
-    ax1.errorbar([], [], yerr=[], fmt="D", ms=6, color=INK, capsize=4, label="mean and 95 % interval")
+    if few:
+        ax1.plot([], [], "D", ms=6, color=INK, label="mean (too few seeds for an interval)")
+    else:
+        ax1.errorbar([], [], yerr=[], fmt="D", ms=6, color=INK, capsize=4, label="mean and 95 % interval")
     ax1.legend(fontsize=8.5, frameon=False, loc="lower right")
 
     for name, label, c in LINKS:
@@ -127,25 +143,27 @@ def main():
     ax2.set_xlim(0, gaps.shape[1] - 1); ax2.set_ylim(-YMAX, YMAX)
     ax2.set_xlabel("Sync round (8 local steps at each of 4 sites)", color=INK2, fontsize=9)
     ax2.set_ylabel("Loss vs ideal link, mean over seeds (%)", color=INK2, fontsize=9)
-    ax2.set_title("2. Round by round: the gap does not grow", fontsize=10.5, color=INK, loc="left")
+    ax2.set_title("2. Round by round: no steady climb" if few else "2. Round by round: the gap does not grow", fontsize=10.5, color=INK, loc="left")
     ax2.legend(fontsize=8.5, frameon=False, loc="lower right", title="mean, band = ±1 sd across seeds", title_fontsize=8)
 
     n_bf = len(summary["bf16_all_bits_1e-6"]["diverged"])
-    fig.suptitle("Pythia-410M across 4 simulated sites, 8 seeds: link errors on the low bits cost nothing measurable",
+    head = ("Pythia-1B across 4 simulated sites, 2 seeds: low-bit link errors cost under 0.1 %" if model == "1b" else
+            "Pythia-410M across 4 simulated sites, 8 seeds: link errors on the low bits cost nothing measurable")
+    fig.suptitle(head,
                  fontsize=12, color=INK, x=0.012, ha="left", y=0.985)
     fig.text(0.012, 0.012,
              f"Not on the chart: bf16 with every bit exposed at BER 1e-6 diverged in round 1 in {n_bf} of {len(bf)} seeds. "
              f"Ideal-link loss {summary['ideal']['start_loss']:.2f} to {summary['ideal']['final_loss']['mean']:.3f} "
              f"(sd {summary['ideal']['final_loss']['sd']:.4f}).", fontsize=8.5, color=INK2)
     fig.tight_layout(rect=(0, 0.04, 1, 0.95), w_pad=3)
-    fig.savefig(OUT / "fig_hf_410m_seeds.png", dpi=170, facecolor="white")
+    fig.savefig(OUT / f"fig_hf_{model}_seeds.png", dpi=170, facecolor="white")
 
     f = summary["ideal"]["final_loss"]
     print(f"{'fp32 (ideal link)':58s} n={f['n']} loss {f['mean']:.4f} (sd {f['sd']:.4f})  seed sd {band:.2f} %")
     for name, _, _ in LINKS:
         L = summary["links"][name]; f, g = L["final_loss"], L["gap_pct"]
         print(f"{name:58s} n={f['n']} loss {f['mean']:.4f} (sd {f['sd']:.4f})  gap {g['mean']:+.3f} % (sd {g['sd']:.3f}, "
-              f"95 % ±{g['ci95']:.3f}, range {g['min']:+.3f} to {g['max']:+.3f})  worst any round {L['worst_gap_any_round_pct']:.3f} %")
+              f"95 % ±{g['ci95']:.3f}, per seed {[round(v, 3) for v in L['gap_pct_per_seed'].values()]}, range {g['min']:+.3f} to {g['max']:+.3f})  worst any round {L['worst_gap_any_round_pct']:.3f} %")
     print(f"{BF16:58s} diverged {n_bf} of {len(bf)}, rounds survived {summary['bf16_all_bits_1e-6']['rounds_survived']}")
 
 

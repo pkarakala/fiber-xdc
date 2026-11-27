@@ -1,0 +1,143 @@
+host node123  job 564226  started Thu Nov 26 19:31:48 PST 2026
+CUDA_VISIBLE_DEVICES=0
+index, name, memory.total [MiB], memory.used [MiB], driver_version
+0, Tesla V100-SXM2-32GB, 32768 MiB, 0 MiB, 580.126.20
+1, Tesla V100-SXM2-32GB, 32768 MiB, 0 MiB, 580.126.20
+2, Tesla V100-SXM2-32GB, 32768 MiB, 0 MiB, 580.126.20
+3, Tesla V100-SXM2-32GB, 32768 MiB, 0 MiB, 580.126.20
+Using the latest cached version of the dataset since Salesforce/wikitext couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'wikitext-2-raw-v1' at /home/preddy/hf_cache/datasets/Salesforce___wikitext/wikitext-2-raw-v1/0.0.0/b08601e04326c79dfdd32d625aee71d232d685c3 (last modified on Thu Nov 26 08:07:23 2026).
+Loading weights:   0%|          | 0/196 [00:00<?, ?it/s]Loading weights:   1%|          | 1/196 [00:00<00:43,  4.45it/s]Loading weights:  24%|██▍       | 48/196 [00:00<00:00, 181.55it/s]Loading weights:  43%|████▎     | 84/196 [00:00<00:00, 243.06it/s]Loading weights:  59%|█████▊    | 115/196 [00:00<00:00, 227.50it/s]Loading weights:  72%|███████▏  | 142/196 [00:00<00:00, 206.20it/s]Loading weights:  85%|████████▍ | 166/196 [00:00<00:00, 200.60it/s]Loading weights:  96%|█████████▌| 188/196 [00:00<00:00, 204.36it/s]Loading weights: 100%|██████████| 196/196 [00:00<00:00, 200.64it/s]
+EleutherAI/pythia-1b: 1011.8M params, 2408076 train tokens, device cuda
+[fp32 (ideal link)] round 0 val loss 3.6358
+[fp32 (ideal link)] round 1/30 val loss 3.2057  (169s)  gpu 3.8 GB now, 18.9 GB peak
+[fp32 (ideal link)] round 2/30 val loss 3.1058  (345s)  gpu 3.8 GB now, 18.9 GB peak
+[fp32 (ideal link)] round 3/30 val loss 3.0591  (519s)  gpu 3.8 GB now, 18.9 GB peak
+[fp32 (ideal link)] round 4/30 val loss 3.0339  (717s)  gpu 3.8 GB now, 18.9 GB peak
+[fp32 (ideal link)] round 5/30 val loss 3.0240  (896s)  gpu 3.8 GB now, 18.9 GB peak
+[fp32 (ideal link)] round 6/30 val loss 3.0073  (1073s)  gpu 3.8 GB now, 18.9 GB peak
+[fp32 (ideal link)] round 7/30 val loss 2.9980  (1251s)  gpu 3.8 GB now, 18.9 GB peak
+[fp32 (ideal link)] round 8/30 val loss 2.9901  (1429s)  gpu 3.8 GB now, 18.9 GB peak
+[fp32 (ideal link)] round 9/30 val loss 2.9833  (1625s)  gpu 3.8 GB now, 18.9 GB peak
+[fp32 (ideal link)] round 10/30 val loss 2.9795  (1803s)  gpu 3.8 GB now, 18.9 GB peak
+[fp32 (ideal link)] round 11/30 val loss 2.9732  (1990s)  gpu 3.8 GB now, 18.9 GB peak
+[fp32 (ideal link)] round 12/30 val loss 2.9693  (2162s)  gpu 3.8 GB now, 18.9 GB peak
+[fp32 (ideal link)] round 13/30 val loss 2.9670  (2333s)  gpu 3.8 GB now, 18.9 GB peak
+[fp32 (ideal link)] round 14/30 val loss 2.9636  (2515s)  gpu 3.8 GB now, 18.9 GB peak
+[fp32 (ideal link)] round 15/30 val loss 2.9595  (2686s)  gpu 3.8 GB now, 18.9 GB peak
+[fp32 (ideal link)] round 16/30 val loss 2.9623  (2861s)  gpu 3.8 GB now, 18.9 GB peak
+[fp32 (ideal link)] round 17/30 val loss 2.9638  (3038s)  gpu 3.8 GB now, 18.9 GB peak
+[fp32 (ideal link)] round 18/30 val loss 2.9593  (3214s)  gpu 3.8 GB now, 18.9 GB peak
+[fp32 (ideal link)] round 19/30 val loss 2.9597  (3391s)  gpu 3.8 GB now, 18.9 GB peak
+[fp32 (ideal link)] round 20/30 val loss 2.9542  (3579s)  gpu 3.8 GB now, 18.9 GB peak
+[fp32 (ideal link)] round 21/30 val loss 2.9484  (3756s)  gpu 3.8 GB now, 18.9 GB peak
+[fp32 (ideal link)] round 22/30 val loss 2.9485  (3924s)  gpu 3.8 GB now, 18.9 GB peak
+[fp32 (ideal link)] round 23/30 val loss 2.9463  (4099s)  gpu 3.8 GB now, 18.9 GB peak
+[fp32 (ideal link)] round 24/30 val loss 2.9472  (4280s)  gpu 3.8 GB now, 18.9 GB peak
+[fp32 (ideal link)] round 25/30 val loss 2.9465  (4464s)  gpu 3.8 GB now, 18.9 GB peak
+[fp32 (ideal link)] round 26/30 val loss 2.9503  (4646s)  gpu 3.8 GB now, 18.9 GB peak
+[fp32 (ideal link)] round 27/30 val loss 2.9432  (4826s)  gpu 3.8 GB now, 18.9 GB peak
+[fp32 (ideal link)] round 28/30 val loss 2.9433  (4997s)  gpu 3.8 GB now, 18.9 GB peak
+[fp32 (ideal link)] round 29/30 val loss 2.9426  (5180s)  gpu 3.8 GB now, 18.9 GB peak
+[fp32 (ideal link)] round 30/30 val loss 2.9415  (5349s)  gpu 3.8 GB now, 18.9 GB peak
+[mx8, error-free link] round 0 val loss 3.6358
+[mx8, error-free link] round 1/30 val loss 3.2057  (509s)  gpu 3.8 GB now, 18.9 GB peak
+[mx8, error-free link] round 2/30 val loss 3.1058  (1037s)  gpu 3.8 GB now, 18.9 GB peak
+[mx8, error-free link] round 3/30 val loss 3.0591  (1566s)  gpu 3.8 GB now, 18.9 GB peak
+[mx8, error-free link] round 4/30 val loss 3.0339  (2129s)  gpu 3.8 GB now, 18.9 GB peak
+[mx8, error-free link] round 5/30 val loss 3.0240  (2679s)  gpu 3.8 GB now, 18.9 GB peak
+[mx8, error-free link] round 6/30 val loss 3.0073  (3249s)  gpu 3.8 GB now, 18.9 GB peak
+[mx8, error-free link] round 7/30 val loss 2.9980  (3781s)  gpu 3.8 GB now, 18.9 GB peak
+[mx8, error-free link] round 8/30 val loss 2.9901  (4329s)  gpu 3.8 GB now, 18.9 GB peak
+[mx8, error-free link] round 9/30 val loss 2.9832  (4869s)  gpu 3.8 GB now, 18.9 GB peak
+[mx8, error-free link] round 10/30 val loss 2.9795  (5383s)  gpu 3.8 GB now, 18.9 GB peak
+[mx8, error-free link] round 11/30 val loss 2.9731  (5847s)  gpu 3.8 GB now, 18.9 GB peak
+[mx8, error-free link] round 12/30 val loss 2.9693  (6296s)  gpu 3.8 GB now, 18.9 GB peak
+[mx8, error-free link] round 13/30 val loss 2.9670  (6724s)  gpu 3.8 GB now, 18.9 GB peak
+[mx8, error-free link] round 14/30 val loss 2.9636  (7164s)  gpu 3.8 GB now, 18.9 GB peak
+[mx8, error-free link] round 15/30 val loss 2.9595  (7612s)  gpu 3.8 GB now, 18.9 GB peak
+[mx8, error-free link] round 16/30 val loss 2.9624  (8067s)  gpu 3.8 GB now, 18.9 GB peak
+[mx8, error-free link] round 17/30 val loss 2.9638  (8523s)  gpu 3.8 GB now, 18.9 GB peak
+[mx8, error-free link] round 18/30 val loss 2.9593  (8992s)  gpu 3.8 GB now, 18.9 GB peak
+[mx8, error-free link] round 19/30 val loss 2.9596  (9460s)  gpu 3.8 GB now, 18.9 GB peak
+[mx8, error-free link] round 20/30 val loss 2.9541  (9916s)  gpu 3.8 GB now, 18.9 GB peak
+[mx8, error-free link] round 21/30 val loss 2.9486  (10387s)  gpu 3.8 GB now, 18.9 GB peak
+[mx8, error-free link] round 22/30 val loss 2.9491  (10828s)  gpu 3.8 GB now, 18.9 GB peak
+[mx8, error-free link] round 23/30 val loss 2.9468  (11275s)  gpu 3.8 GB now, 18.9 GB peak
+[mx8, error-free link] round 24/30 val loss 2.9477  (11735s)  gpu 3.8 GB now, 18.9 GB peak
+[mx8, error-free link] round 25/30 val loss 2.9466  (12175s)  gpu 3.8 GB now, 18.9 GB peak
+[mx8, error-free link] round 26/30 val loss 2.9503  (12595s)  gpu 3.8 GB now, 18.9 GB peak
+[mx8, error-free link] round 27/30 val loss 2.9433  (13030s)  gpu 3.8 GB now, 18.9 GB peak
+[mx8, error-free link] round 28/30 val loss 2.9434  (13493s)  gpu 3.8 GB now, 18.9 GB peak
+[mx8, error-free link] round 29/30 val loss 2.9426  (14012s)  gpu 3.8 GB now, 18.9 GB peak
+[mx8, error-free link] round 30/30 val loss 2.9415  (14548s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, 1000 km end-of-life] round 0 val loss 3.6358
+[tiered lanes, 1000 km end-of-life] round 1/30 val loss 3.2058  (599s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, 1000 km end-of-life] round 2/30 val loss 3.1059  (1188s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, 1000 km end-of-life] round 3/30 val loss 3.0591  (1822s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, 1000 km end-of-life] round 4/30 val loss 3.0343  (2442s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, 1000 km end-of-life] round 5/30 val loss 3.0246  (3044s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, 1000 km end-of-life] round 6/30 val loss 3.0090  (3674s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, 1000 km end-of-life] round 7/30 val loss 2.9981  (4285s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, 1000 km end-of-life] round 8/30 val loss 2.9901  (4894s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, 1000 km end-of-life] round 9/30 val loss 2.9834  (5483s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, 1000 km end-of-life] round 10/30 val loss 2.9795  (6002s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, 1000 km end-of-life] round 11/30 val loss 2.9730  (6406s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, 1000 km end-of-life] round 12/30 val loss 2.9694  (6814s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, 1000 km end-of-life] round 13/30 val loss 2.9670  (7223s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, 1000 km end-of-life] round 14/30 val loss 2.9634  (7640s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, 1000 km end-of-life] round 15/30 val loss 2.9593  (8057s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, 1000 km end-of-life] round 16/30 val loss 2.9623  (8450s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, 1000 km end-of-life] round 17/30 val loss 2.9639  (8867s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, 1000 km end-of-life] round 18/30 val loss 2.9595  (9284s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, 1000 km end-of-life] round 19/30 val loss 2.9598  (9701s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, 1000 km end-of-life] round 20/30 val loss 2.9539  (10119s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, 1000 km end-of-life] round 21/30 val loss 2.9489  (10535s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, 1000 km end-of-life] round 22/30 val loss 2.9492  (10953s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, 1000 km end-of-life] round 23/30 val loss 2.9473  (11370s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, 1000 km end-of-life] round 24/30 val loss 2.9496  (11782s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, 1000 km end-of-life] round 25/30 val loss 2.9502  (12199s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, 1000 km end-of-life] round 26/30 val loss 2.9536  (12616s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, 1000 km end-of-life] round 27/30 val loss 2.9461  (13034s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, 1000 km end-of-life] round 28/30 val loss 2.9440  (13451s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, 1000 km end-of-life] round 29/30 val loss 2.9432  (13868s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, 1000 km end-of-life] round 30/30 val loss 2.9420  (14285s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 0 val loss 3.6358
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 1/30 val loss 3.2057  (512s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 2/30 val loss 3.1059  (1044s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 3/30 val loss 3.0590  (1577s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 4/30 val loss 3.0342  (2111s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 5/30 val loss 3.0246  (2620s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 6/30 val loss 3.0089  (3153s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 7/30 val loss 2.9980  (3686s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 8/30 val loss 2.9901  (4219s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 9/30 val loss 2.9834  (4753s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 10/30 val loss 2.9796  (5286s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 11/30 val loss 2.9731  (5819s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 12/30 val loss 2.9695  (6345s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 13/30 val loss 2.9671  (6868s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 14/30 val loss 2.9638  (7361s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 15/30 val loss 2.9603  (7899s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 16/30 val loss 2.9653  (8533s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 17/30 val loss 2.9667  (9143s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 18/30 val loss 2.9617  (9787s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 19/30 val loss 2.9615  (10440s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 20/30 val loss 2.9553  (11093s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 21/30 val loss 2.9507  (11743s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 22/30 val loss 2.9508  (12386s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 23/30 val loss 2.9488  (13011s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 24/30 val loss 2.9495  (13666s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 25/30 val loss 2.9494  (14311s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 26/30 val loss 2.9533  (14955s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 27/30 val loss 2.9461  (15589s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 28/30 val loss 2.9460  (16227s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 29/30 val loss 2.9450  (16864s)  gpu 3.8 GB now, 18.9 GB peak
+[tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)] round 30/30 val loss 2.9440  (17495s)  gpu 3.8 GB now, 18.9 GB peak
+[bf16, all bits exposed @ 1e-6] round 0 val loss 3.6358
+[bf16, all bits exposed @ 1e-6] round 1/30 val loss nan  (174s)  gpu 3.8 GB now, 18.9 GB peak
+[bf16, all bits exposed @ 1e-6] diverged
+fp32 (ideal link)                                            final val loss 2.9415 +0.00% vs fp32
+mx8, error-free link                                         final val loss 2.9415 +0.00% vs fp32
+tiered lanes, 1000 km end-of-life                            final val loss 2.9420 +0.02% vs fp32
+tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)     final val loss 2.9440 +0.09% vs fp32
+bf16, all bits exposed @ 1e-6                                final val loss nan DIVERGED
