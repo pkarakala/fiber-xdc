@@ -32,9 +32,8 @@ cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
 
 ## Open items (red TODOs in the PDF)
 
-1. Author email.
-2. Code link: the repository is private.
-3. Acknowledgments and AI-assistance statement.
+1. Code link: the repository is private.
+2. Acknowledgments and AI-assistance statement.
 
 ## References
 
