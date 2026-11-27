@@ -173,7 +173,7 @@ def numbers():
                 print(f"  stage {stage} {k:18s} final {100 * (c[-1] / ref[-1] - 1):+.2f} %  "
                       f"mean of last 5 {100 * (c[-5:].mean() / ref[-5:].mean() - 1):+.2f} %  "
                       f"largest |gap| {100 * np.abs(c / ref - 1).max():.2f} %")
-    print("Pythia-1B (finished cases only):")
+    print("Pythia-1B:")
     for seed in (0, 1):
         f = DATA / f"hf_results_1b_seed{seed}.json"
         if not f.exists():

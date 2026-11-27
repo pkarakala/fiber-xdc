@@ -28,14 +28,13 @@ cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
 | Fig. 2b, Table 4 | `data/lm_stages.json` (PR 10, `results/lm_stages.json`, `train_lm_stages.py`) |
 | Table 5, 160M | `results/hf_results_160m.json` |
 | Table 5 and Fig. 1c, 410M | `data/hf_410m_summary.json` (PR 11, `results/hf_410m/summary.json`) |
-| Table 5, 1B | `data/hf_results_1b_seed{0,1}.json` (Pod job, three of five link cases finished) |
+| Table 5, 1B | `data/hf_results_1b_seed{0,1}.json` (PR 13, `results/pod/`) |
 
 ## Open items (red TODOs in the PDF)
 
 1. Author email.
-2. Pythia-1B: two link cases still running; fill the pending rows of Table 5.
-3. Code link: the repository is private.
-4. Acknowledgments and AI-assistance statement.
+2. Code link: the repository is private.
+3. Acknowledgments and AI-assistance statement.
 
 ## References
 

@@ -424,7 +424,7 @@ Table~\ref{tab:ft} reports pretrained models fine-tuned through the tiered link,
 every comparison paired by seed. At 410M (Figure~\ref{fig:budget}c) all intervals
 include zero and the largest gap at any round was 0.08\pct. bf16 with every bit exposed
 at BER $10^{-6}$ diverged in round 1 in every run attempted (1 of 1 at 70M and 160M, 7
-of 7 at 410M).
+of 7 at 410M, 2 of 2 at 1B).
 
 \begin{table}[t]
 \centering\small
@@ -445,23 +445,25 @@ Model & Link & Seeds & Gap (\%) \\
 (ideal 3.092) & tiered, EOL & 8 & $+0.001\pm0.034$ \\
  & tiered, stress & 7 & $+0.005\pm0.012$ \\
 \midrule
-1B (prelim.) & 8-bit, error-free & 2 & $+0.00$, $-0.02$ \\
+1B & 8-bit, error-free & 2 & $+0.00$, $-0.02$ \\
 (ideal 2.940) & tiered, EOL & 2 & $+0.02$, $+0.08$ \\
- & tiered, stress & 2 & \pending \\
- & bf16 exposed, $10^{-6}$ & 2 & \pending \\
+ & tiered, stress & 2 & $+0.09$, $+0.02$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\todo{Pythia-1B: fill the two pending rows when the cluster job finishes, and update
-this sentence.} The three finished 1B cases (2 seeds) show gaps of at most
-0.08\pct, with a largest gap at any round of 0.28\pct; two seeds give no error bar.
+At 1B (2 seeds) final gaps are at most 0.09\pct{} and the largest gap at any round is
+0.28\pct. All four tiered-lane gaps are positive, and the tiered runs sat above the
+ideal link in 23 to 30 of 30 rounds (by 0.02 to 0.11\pct{} on average), whereas the
+error-free 8-bit runs were above it in 15 of 30. This may be a small real cost of
+the exposed bits or chance; two seeds give no error bar and cannot tell.
 
 These runs establish less than they may appear to. They are 15 to 30 rounds of
 fine-tuning at a small learning rate with plain averaging, a regime in which the
 outer updates are small and, by the from-scratch results above, almost any link
-would score near zero. The error-free 8-bit row is as close to ideal as the tiered
-rows. The result is ``no penalty above roughly 0.04\pct{} in this regime'' and a
+would score near zero. At 410M the error-free 8-bit row is as close to ideal as the
+tiered rows. The result is ``no penalty above roughly 0.04\pct{} at 410M and none above 0.1\pct{}
+at 1B in this regime'' and a
 consistent positive control (unprotected exponents always diverge); it is not
 evidence that tiered lanes add capacity. Seed counts differ by row at 410M because
 two runs hit a time limit, and seeds came from two GPU types.
