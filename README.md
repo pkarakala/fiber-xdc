@@ -252,6 +252,43 @@ which were on the high side (Kaggle stopped starting new configs after 8.5 h).
 curves: `results/hf_results_410m.json` (seeds 0, 1) and `results/pod/` (seeds 2 to 7,
 with the job logs). Summary: `results/hf_410m/summary.json`.
 
+## Pythia-1B (2 seeds)
+
+Same setup with `EleutherAI/pythia-1b` (1012M parameters), 30 sync rounds, two seeds on
+V100s of the UCSB CSC Pod cluster (`cluster/pod/train_1b.sbatch`, about 19 GB of GPU
+memory at peak). Loss on the ideal link falls from 3.64 to 2.94.
+
+![Pythia-1B, 2 seeds](results/hf_1b/fig_hf_1b_seeds.png)
+
+| Link | Final validation loss, seed 0 / seed 1 | vs ideal, same seed |
+| --- | --- | --- |
+| fp32, ideal link | 2.9415 / 2.9385 | baseline |
+| mx8, error-free link | 2.9415 / 2.9380 | +0.00 % / -0.02 % |
+| Tiered lanes at 1000 km end-of-life BER | 2.9420 / 2.9409 | +0.02 % / +0.08 % |
+| Tiered lanes, stress (LSBs 1e-1, mid 1e-2, sign+MSB 1e-3) | 2.9440 / 2.9389 | +0.09 % / +0.02 % |
+| bf16, every bit exposed at BER 1e-6 | none finished | 2 of 2 diverged in round 1 |
+
+What this says:
+
+- **The pattern holds at a billion parameters.** Low-bit errors cost under 0.1 % of
+  final loss in both seeds, and exposing every bit of bf16 still kills the run in
+  round 1.
+- **There may be a small real cost here, unlike at 410M.** All four tiered gaps are
+  positive, the tiered curves sit about 0.05 % above ideal for most of the run and
+  touched 0.28 % in one seed at round 4, while the error-free 8-bit link stays within
+  0.03 % throughout. That points at the bit errors, not the 8-bit format. It is a
+  hint, not a finding: the 410M gaps ranged from -0.04 to +0.07 % seed to seed, and
+  four small positives from two seeds would not be surprising by chance.
+- **The gap does not grow.** It is no larger at round 30 than at round 5.
+
+What it does not say: two seeds give no usable error bar (a 95 % interval on two
+points is ±0.4 %), so no size trend from 160M to 1B can be claimed in either
+direction. Same caveats as 410M: 30 syncs of fine-tuning, and no capacity case for
+tiered lanes over simply sending fewer bits.
+
+`python3 studies/hf_410m_seeds.py --model 1b` rebuilds the figure. Per-seed curves and
+job logs: `results/pod/`. Summary: `results/hf_1b/summary.json`.
+
 ## Bursty vs scattered link errors (toy task, 8 seeds)
 
 Real links do not fail one bit at a time: an uncorrected FEC codeword or a lost
@@ -375,7 +412,7 @@ python3 train_hf.py --model EleutherAI/pythia-410m --rounds 30 --device cuda \
 | `train_lm.py` | DiLoCo from scratch on a Pythia architecture through measured channels (noise, K-bit, outages, bursts); `studies/lm_needs.py` draws and prices the result |
 | `train_lm_stages.py` | One long ideal-link run with saved states, then short continuations through each link from rounds 100 and 300; `studies/lm_stages.py` draws the result |
 | `train_hf.py` | DiLoCo on a Hugging Face causal LM (Pythia) with every inter-site update sent through the simulated link |
-| `studies/hf_410m_seeds.py` | Combines the 8 Pythia-410M seeds (Kaggle and Pod) into the table and figure above |
+| `studies/hf_410m_seeds.py` | Combines the Pythia-410M seeds (Kaggle and Pod), or the Pythia-1B seeds with `--model 1b`, into the tables and figures above |
 | `kaggle/pythia410m_kaggle.ipynb` | Self-contained Kaggle notebook (writes `xdc/` and `train_hf.py`, runs 410M on a T4) |
 | `xdc/weather.py` | Time-varying link: SNR drift, dips, outages; conventional lane with a chosen margin; per-round link schedule |
 | `exp_weather.py` | Downtime tolerance and margin trade-off; writes `results/weather_results.json` and figure 6 |
