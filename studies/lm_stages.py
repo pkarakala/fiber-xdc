@@ -23,9 +23,10 @@ OUT = ROOT / "results" / "lm_stages"
 TAIL = 5
 INK, INK2, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
 BLUE, ORANGE, AQUA = "#257de0", "#f47230", "#00b894"
-LINKS = ["noise 10 dB", "noise 0 dB", "4-bit", "2-bit", "1-bit"]
+LINKS = ["noise 10 dB", "noise 0 dB", "4-bit", "2-bit", "1-bit", "ideal, outer step x0.64"]
 LABEL = {"noise 10 dB": "noise at 10 dB", "noise 0 dB": "noise as loud as\nthe update (0 dB)", "4-bit": "4 bits per value",
-         "2-bit": "2 bits per value", "1-bit": "1 bit per value"}
+         "2-bit": "2 bits per value", "1-bit": "1 bit per value",
+         "ideal, outer step x0.64": "control: ideal link,\nouter step x 0.64"}
 
 
 def penalty(curve, ref):
@@ -101,10 +102,10 @@ def main():
                "reshuffled_data_order_pct": floor,
                "sdr_db": {s: {n: res["branches"][s][n]["sdr_db"] for n in LINKS if n in res["branches"][s]} for s in stages}}
     (OUT / "summary.json").write_text(json.dumps(summary, indent=1))
-    print(f"{'link':14s}" + "".join(f"{'from round ' + s:>16s}" for s in order))
+    print(f"{'link':24s}" + "".join(f"{'from round ' + s:>16s}" for s in order))
     for n in LINKS:
-        print(f"{n:14s}" + "".join(f"{table[s][n]:+15.2f}%" if n in table[s] else f"{'-':>16s}" for s in order))
-    print(f"{'reshuffled':14s}{'-':>16s}" + "".join(f"{floor[s]:+15.2f}%" for s in stages))
+        print(f"{n:24s}" + "".join(f"{table[s][n]:+15.2f}%" if n in table[s] else f"{'-':>16s}" for s in order))
+    print(f"{'reshuffled':24s}{'-':>16s}" + "".join(f"{floor[s]:+15.2f}%" for s in stages))
 
 
 if __name__ == "__main__":
