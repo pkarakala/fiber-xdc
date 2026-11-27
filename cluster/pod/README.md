@@ -10,6 +10,7 @@ from the repo root on the login node.
 | `test_gpu.sbatch` | 5-minute smoke test: GPU visible, memory size, tiny 70M run | gpu partition |
 | `train_410m_seeds.sbatch` | Pythia-410M seeds 2 to 7, four at a time | gpu partition |
 | `train_1b.sbatch` | Pythia-1B seeds 0 and 1 | gpu partition |
+| `train_70m_scratch_seeds.sbatch` | Pythia-70M from scratch (`train_lm.py`), seeds 1 to 5 | gpu partition |
 
 Order: `bash cluster/pod/setup_env.sh`, `bash cluster/pod/prefetch.sh`,
 `sbatch cluster/pod/test_gpu.sbatch`, read `logs/xdc-test-*.out`, then the real jobs.
@@ -22,6 +23,8 @@ Notes:
 - The 1B job needs a 32 GB card. The smoke test prints the card's memory.
 - `--time` values are guesses; the CSC docs do not state the gpu partition's limit.
   `sinfo -p gpu -o "%P %l %D %G %m"` shows it.
+- Compute nodes have no internet. Download any new model on the login node with
+  `prefetch.sh` before submitting a job that uses it.
 - Results land in `results/pod/`, one JSON per seed, and a cut-off job resumes
   where it stopped when resubmitted.
 - CSC asks for an acknowledgement in any publication that used the cluster.
