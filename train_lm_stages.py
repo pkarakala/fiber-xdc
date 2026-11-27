@@ -36,6 +36,8 @@ BRANCHES = {
     "1-bit": dict(kind="bq", bits=1, track=True),
     "2-bit": dict(kind="bq", bits=2, track=True),
     "4-bit": dict(kind="bq", bits=4, track=True),
+    # control: the 1-bit code shrinks the update along its own direction by 0.64; is its gain just a smaller outer step?
+    "ideal, outer step x0.64": dict(kind="ideal", outer_lr_scale=0.64),
 }
 
 
@@ -178,7 +180,8 @@ def main():
             state["rngs"] = [np.random.default_rng(a.seed + 1000 + s) for s in range(a.sites)]
         chan = make_channel(cfg, a.seed)
         t0 = time.time()
-        ok = rounds(state, a.branch, a, model, tok_train, tok_val, chan=chan, track=cfg.get("track", False),
+        b = argparse.Namespace(**{**vars(a), "outer_lr": a.outer_lr * cfg.get("outer_lr_scale", 1.0)})
+        ok = rounds(state, a.branch, b, model, tok_train, tok_val, chan=chan, track=cfg.get("track", False),
                     label=f"stage {a.stage}, {name}")
         res = json.loads(out.read_text()) if out.exists() else res          # the base phase may have written meanwhile
         res["branches"].setdefault(key, {})[name] = {
