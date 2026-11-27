@@ -25,18 +25,17 @@ cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
 | Bursts | `results/burst_results.json` (`exp_bursts.py`) |
 | Downtime and margin | `results/weather_results.json` (`exp_weather.py`) |
 | Fig. 2a, mantissa rows | `data/lm_needs_summary.json`, `data/mantissa_lm_update.json` (PR 10, `results/lm_needs/`, `results/mantissa/`) |
-| Fig. 2b | `data/lm_stages.json` (branch `claude/project-thread-qtyzn5`, `train_lm_stages.py`; round-100 branches only) |
-| Table 4, 160M | `results/hf_results_160m.json` |
-| Table 4 and Fig. 1c, 410M | `data/hf_410m_summary.json` (PR 11, `results/hf_410m/summary.json`) |
-| Table 4, 1B | `data/hf_results_1b_seed{0,1}.json` (Pod job, three of five link cases finished) |
+| Fig. 2b, Table 4 | `data/lm_stages.json` (PR 10, `results/lm_stages.json`, `train_lm_stages.py`) |
+| Table 5, 160M | `results/hf_results_160m.json` |
+| Table 5 and Fig. 1c, 410M | `data/hf_410m_summary.json` (PR 11, `results/hf_410m/summary.json`) |
+| Table 5, 1B | `data/hf_results_1b_seed{0,1}.json` (Pod job, three of five link cases finished) |
 
 ## Open items (red TODOs in the PDF)
 
 1. Author name, affiliation, email.
-2. Pythia-1B: two link cases still running; fill the pending rows of Table 4.
-3. Round-300 branches of the staged Pythia-70M run.
-4. Code link: the repository is private.
-5. Acknowledgments and AI-assistance statement.
+2. Pythia-1B: two link cases still running; fill the pending rows of Table 5.
+3. Code link: the repository is private.
+4. Acknowledgments and AI-assistance statement.
 
 ## References
 

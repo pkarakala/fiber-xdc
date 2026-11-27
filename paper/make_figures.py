@@ -141,18 +141,20 @@ def fig_lm():
     a.set_title("(a) From scratch, rounds 0-50, one seed", loc="left")
 
     b = ax[1]
-    br = st["branches"]["100"]
+    br = st["branches"]["300"]
     ref = np.array(br["ideal"]["curve"])
-    x = np.arange(101, 101 + len(ref))
-    style = {"ideal, reshuffled": ("ideal link, new data order", GREY, "--"), "noise 0 dB": ("noise, 0 dB SDR", ORANGE, "-"),
+    x = np.arange(301, 301 + len(ref))
+    style = {"ideal, reshuffled": ("ideal, new data order", GREY, "--"),
+             "ideal, outer step x0.64": (r"ideal, outer step $\times0.64$", INK, "--"),
+             "noise 0 dB": ("noise, 0 dB", ORANGE, "-"),
              "4-bit": ("4-bit", GREEN, "-"), "2-bit": ("2-bit", BLUE, "-"), "1-bit": ("1-bit", INK, "-")}
     for k, (lab, c_, ls) in style.items():
         b.plot(x, 100 * (np.array(br[k]["curve"]) / ref - 1), color=c_, ls=ls, lw=0.9, label=lab)
     b.axhline(0, color=INK, lw=0.5)
     b.set_xlabel("Sync round"); b.set_ylabel("Loss vs ideal continuation (%)")
-    b.set_ylim(-2.1, 1.0)
-    b.set_title("(b) Branches from round 100", loc="left")
-    b.legend(ncol=2, loc="lower left", columnspacing=0.8, handlelength=1.3, borderaxespad=0.1, fontsize=6.3, labelspacing=0.2)
+    b.set_ylim(-4.4, 1.2); b.set_yticks([-2, -1, 0, 1])
+    b.set_title("(b) Branches from round 300", loc="left")
+    b.legend(ncol=2, loc="lower left", columnspacing=0.8, handlelength=1.6, borderaxespad=0.1, fontsize=6.3, labelspacing=0.2)
     fig.tight_layout(pad=0.4, w_pad=1.0)
     fig.savefig(OUT / "fig_lm.pdf")
     plt.close(fig)

@@ -39,10 +39,10 @@ signal-to-distortion ratio, i.e.\ 5 bits per value, and tolerates about 2\pct{} 
 rounds per site. Sending 5 instead of 16 bits triples the update rate per wavelength
 ($52\rightarrow158$\Gv{} at 1000\,km); relaxing availability adds only 4 to 14\pct{};
 the Shannon bound is a further $2.8\times$ away. Exposing low-order bits to errors
-(unequal error protection) loses to simply not sending them. In the first 400 steps of
-a 70M-parameter language model (one seed) the fidelity need is far looser, about 1 bit
-per value, while a bit error rate of $10^{-6}$ on shared block scales still destroys the
-run. Fine-tuning runs at 160M, 410M (8 seeds) and 1B parameters are consistent with
+(unequal error protection) loses to simply not sending them. Over the first 340 rounds
+of a 70M-parameter language model (one seed, far from converged) the fidelity need is
+far looser, about 1 bit per value, while a bit error rate of $10^{-6}$ on shared block
+scales still destroys the run. Fine-tuning runs at 160M, 410M (8 seeds) and 1B parameters are consistent with
 these findings but cannot discriminate between links. All results are simulation only.
 \end{abstract}
 
@@ -83,9 +83,9 @@ floating-point exponents are unbounded, and the damage follows the number of err
 about 2\pct{} missed rounds per site, which frees about 1.1\,dB of margin and buys 4 to
 14\pct{} more rate.
 \item \textbf{A language model early in training needs far less fidelity} (about 1
-bit per value in the first 400 steps of Pythia-70M), with the same cliff for scale
-bits. Whether the need tightens to the 5 bits of the converged small task is the main
-open question.
+bit per value through 340 rounds of Pythia-70M, with no sign of tightening), with the
+same cliff for scale bits. Whether the need tightens to the 5 bits of the converged
+small task later in training is the main open question.
 \end{enumerate}
 Everything here is simulation. The language-model evidence is one seed for training
 from scratch and short fine-tuning runs for the larger models; Section~\ref{sec:limits}
@@ -345,8 +345,9 @@ under about 1\pct{} are not resolved.
 \includegraphics[width=\textwidth]{figures/fig_lm.pdf}
 \caption{Pythia-70M from random weights, one seed. (a) Extra loss after 50 rounds; the
 band marks $\pm1$\pct, our estimate of run-to-run noise. (b) Runs branched from an
-ideal-link checkpoint at round 100 and continued for 40 rounds through each link; the
-dashed curve changes only the data order.}
+ideal-link checkpoint at round 300 and continued for 40 rounds through each link. The
+grey dashed curve changes only the data order; the black dashed curve is an ideal
+link with the outer step scaled by 0.64.}
 \label{fig:lm}
 \end{figure*}
 
@@ -358,22 +359,53 @@ length. \emph{Integrity.} Element bits at BER $10^{-2}$ cost nothing measurable
 ($-0.1$, $+0.0$\pct), while block scales at BER $10^{-6}$ made the run diverge in round
 1 (scattered) or round 28 (1\,kb bursts).
 
-To probe later training we continued the ideal-link run to 300 rounds (loss 5.79) and
-branched copies from round 100 through different links for 40 rounds
-(Figure~\ref{fig:lm}b). Against the ideal continuation, noise at 10 and 0\,dB ends at
-$+0.03$ and $-0.07$\pct; tracked 4-, 2- and 1-bit codes end at $-0.29$, $-0.54$ and
-$-0.95$\pct. A control that only reshuffles the data order ends at $-0.27$\pct{} and
-moves by up to 0.85\pct{} along the way. The ordering of the quantized runs (coarser
-is lower) appeared in both experiments and may be a real effect, for example a change
-in effective outer step size, but with one seed and a 0.3 to 0.9\pct{} noise floor we
-do not claim it. Branches from round 300 were still running when this draft was
-written. \todo{add round-300 branches}
+To probe later training we continued the ideal-link run to 300 rounds (2{,}400 steps
+per site, loss 5.79), saved the full state at rounds 100 and 300, and continued copies
+from each state for 40 rounds through different links. Resuming is bit-exact, so the
+ideal continuation is the reference, and a continuation that changes only the data
+order gives a noise floor. Table~\ref{tab:stages} and Figure~\ref{fig:lm}b show no
+tightening: at rounds 300--340 noise as strong as the update itself costs nothing
+measurable and coarser codes again score \emph{lower} than the ideal link.
 
-The supported statement is narrow: in the first 140 rounds of this model the fidelity
-need is no more than about 1 bit per value, which at 1000\,km would price at
-666\Gv{} against 158 for the toy task's 5 bits. The toy task needed 17\,dB at
-convergence, and the 1-bit code that works here fails there, so the need very likely
-tightens as training proceeds. The honest range is 1 to 5 bits.
+\begin{table}[t]
+\centering\small
+\caption{Pythia-70M from scratch, one seed: loss relative to the ideal link (\%) in
+three windows of training. Rounds 0--50 are separate full runs (final loss); the later
+windows are 40-round continuations from a shared checkpoint (mean of the last 5
+rounds). Quantized codes use a tracked downlink.}
+\label{tab:stages}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Link & 0--50 & 100--140 & 300--340 \\
+\midrule
+Noise, 10\,dB SDR & $+0.2$ & $-0.1$ & $-0.3$ \\
+Noise, 0\,dB SDR & $+0.4$ & $-0.0$ & $-0.2$ \\
+4-bit block code & & $-0.2$ & $-0.2$ \\
+2-bit block code & & $-0.6$ & $-0.5$ \\
+1-bit block code & $-0.9$ & $-0.9$ & $-1.3$ \\
+\midrule
+Ideal link, new data order & & $-0.2$ & $-0.0$ \\
+Ideal link, outer step $\times0.64$ & & & $-1.4$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The apparent gain from coarse codes is a step-size effect, not a better link. The
+1-bit code shrinks each update along its own direction by a factor of 0.64, and an
+ideal link whose outer step is scaled by 0.64 gains the same amount ($-1.4$\pct{}
+against $-1.3$\pct). Our outer step of 0.7 is therefore somewhat too large at this
+stage and coarse codes happen to correct it. The general caution is that a compressed
+link must be compared against a tuned baseline, or the code is credited with a gain
+it did not earn; the same caution applies to the $-0.9$\pct{} in the first window.
+
+The supported statement is narrow: through 340 rounds of this model (2{,}700 steps per
+site, loss $10.1\rightarrow5.7$, one seed) the fidelity need is no more than about 1
+bit per value, which at 1000\,km would price at 666\Gv{} against 158 for the toy
+task's 5 bits. The continuations measure the cost of a link over a 40-round window,
+not errors that might build up over thousands of rounds, and the model is still far
+from converged. The toy task needed 17\,dB at convergence, and the 1-bit code that
+works here fails there, so ``the need never tightens'' is not shown, only ``not yet''.
+The honest range remains 1 to 5 bits.
 
 \subsection{Where the bits should go}
 Keeping sign and exponent exact and cutting only the mantissa bounds every error to a
@@ -443,7 +475,8 @@ traces. Drift, dip and burst statistics are illustrative.
 2\pct{} needs, and therefore Tables~\ref{tab:toy} and~\ref{tab:budget}, are measured
 on it. A transformer near convergence may need more or less.
 \item \textbf{Language-model evidence is early and thin.} From-scratch results cover
-the first 140 rounds of a 70M model with one seed and a loss far from converged.
+the first 340 rounds of a 70M model with one seed, a loss far from converged, and an
+outer step that Section~\ref{sec:lm} shows was not well tuned.
 Fine-tuning results are short and cannot discriminate links.
 \item \textbf{Line model.} Closed-form GN model with ideal Nyquist WDM, an AWGN BER
 model and a threshold FEC model; not cross-checked against GNPy or measurements. An
