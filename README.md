@@ -56,6 +56,7 @@ update through a measured channel. One seed, about 9 CPU-hours in total.
 | Fidelity | noise at 10, 5, 0 dB SDR | +0.2, +0.2, +0.4 % |
 | | noise at -10 dB SDR | +2.2 % |
 | | 1 bit per value, error-free, hub tracks what it sent | -0.9 % |
+| | sign and exponent only (no mantissa), tracked | +0.7 % |
 | Availability | each site cut off 5 % of rounds | +0.9 % |
 | | 20 % of rounds, short or long outages | +2.2, +2.3 % |
 | Integrity | mx8 element bits at BER 1e-2, scattered or in bursts | -0.1, +0.0 % |
@@ -65,7 +66,8 @@ update through a measured channel. One seed, about 9 CPU-hours in total.
 What this says:
 
 - **Fidelity is almost free at this stage.** Noise as loud as the update itself is
-  inside the run-to-run noise (about 1 %; the 1-bit run came out 0.9 % *better*). A
+  inside the run-to-run noise (about 1 %; the 1-bit run came out 0.9 % *better*,
+  a step-size effect explained in the next section). A
   sign per value plus a block scale is enough, which matches what sign-based
   compression results would predict. Priced at 1000 km: 666 billion values/s per
   wavelength against 52 for bf16 and 158 for the toy task's 5 bits.
@@ -77,10 +79,76 @@ What this says:
   about 2 %, and outage length made no difference here.
 
 What it does not say: this is the first 400 steps per site, at a loss of 6.5, far
-from converged. The toy task needed 17 dB at convergence, so the need very likely
-tightens as training proceeds; the honest range today is 1 to 5 bits. One seed, so
-differences under about 1 % are not resolved. `python3 studies/lm_needs.py` redraws
-the figure and prices.
+from converged, and one seed, so differences under about 1 % are not resolved. The
+next section checks later stages. `python3 studies/lm_needs.py` redraws the figure
+and prices.
+
+## Does the need tighten later in training?
+
+![Link cost by stage of training](results/lm_stages/fig_lm_stages.png)
+
+The toy task needed 17 dB at convergence, so the worry was that the loose need above
+is an early-training effect. `train_lm_stages.py` tests that cheaply: one 300-round
+run on an ideal link, with the full state (model, replicas, outer momentum, every
+optimizer) saved at rounds 100 and 300, then 40-round continuations from each saved
+state through different links. Resuming is bit-exact, so the ideal continuation is
+the reference, and a continuation with a different data order gives the noise floor
+(0.15 % and 0.03 %).
+
+| Link | Rounds 0-50 | Rounds 100-140 | Rounds 300-340 |
+|---|---|---|---|
+| noise at 10 dB SDR | +0.1 % | -0.1 % | -0.3 % |
+| noise at 0 dB SDR | +0.4 % | -0.0 % | -0.2 % |
+| 4 bits per value, tracked | | -0.2 % | -0.2 % |
+| 2 bits per value, tracked | | -0.6 % | -0.5 % |
+| 1 bit per value, tracked | -0.9 % | -0.9 % | -1.3 % |
+| control: ideal link, outer step x 0.64 | | | -1.4 % |
+
+- **No tightening through 340 rounds** (2,700 steps per site, loss 6.5 to 5.7). Noise
+  as loud as the update and 1 bit per value still cost nothing.
+- **The 1-bit "gain" is a step-size effect, not a better link.** The 1-bit code
+  shrinks each update along its own direction by a factor of 0.64. An ideal link with
+  the outer step scaled by 0.64 gains the same 1.4 %. So the outer step of 0.7 is a
+  little too large at this stage, and coarse codes happen to correct it. Compare
+  compressed links against a tuned baseline, or the code gets credit it has not
+  earned.
+
+Limits: one seed; 40-round continuations measure the cost of a link over a window,
+not errors that might build up over thousands of rounds; the model is still far from
+converged (WikiText-2 is small and the loss is still falling), so "the need never
+tightens" is not shown, only "not yet". The honest range stays 1 to 5 bits.
+
+## Mantissa-only compression: where should the bits go?
+
+A researcher who worked on DiLoCo suggested a more general frame than "some lanes
+with lighter FEC": compress only the mantissa of the outer updates and keep sign and
+exponent exact. `xdc.channels.MantissaQuant` does that per value, and
+`studies/mantissa.py` compares it with the block format, which shares one exponent
+across 32 values.
+
+![Mantissa-only against block exponent](results/mantissa/fig_mantissa.png)
+
+| Measured | Block exponent | Per-value exponent, mantissa cut |
+|---|---|---|
+| Toy task, cheapest code within 1 % loss (8 seeds) | 5 bits, 5.25 bits/value | 1 mantissa bit, 5.6 bits/value |
+| Real Pythia-70M update, fidelity for the bits | 1.25 bits: 10.5 dB; 3.25 bits: 16 dB | 4.6 bits: 11.8 dB; 5.6 bits: 19 dB |
+| Pythia-70M training, 50 rounds, 1 seed | 1.25 bits/value: -0.9 % | 4.9 bits/value (no mantissa at all): +0.7 % |
+
+- **The rule holds.** With sign and exponent exact, training needs at most one
+  mantissa bit on the toy task and none on the language model. Mantissa bits also
+  shrug off errors: 7 mantissa bits at a 10 % bit error rate cost +0.4 %. No value
+  can be wrong by more than a factor of two, so nothing diverges.
+- **The price is the exponent.** Even with ideal entropy coding, a per-value exponent
+  costs 3.6 to 3.9 bits. Sharing it across a block costs 0.25 bits and loses little,
+  because neighbouring update values have similar size. On the real update a
+  1.25-bit block code delivers what the 4.6-bit per-value code does.
+- **So tiered lanes, fewer bits and mantissa cuts are one family:** protect the
+  scale information, spend almost nothing on the rest. The block format is the
+  cheap way to carry the scale; the open step is entropy coding below 1 bit per
+  value and a middle ground (exponent per small group).
+
+Limits: the toy runs do not track the downlink; the language-model numbers are one
+seed, early in training; the exponent entropy assumes an ideal coder.
 
 ## How the budget is built
 
@@ -280,6 +348,7 @@ python3 train_hf.py --model EleutherAI/pythia-410m --rounds 30 --device cuda \
 | `xdc/diloco.py` | NumPy DiLoCo across K non-IID sites, link errors on uplink and downlink |
 | `xdc/planner.py` | Significance-aware bit loading per tier; wall-clock / utilization model |
 | `train_lm.py` | DiLoCo from scratch on a Pythia architecture through measured channels (noise, K-bit, outages, bursts); `studies/lm_needs.py` draws and prices the result |
+| `train_lm_stages.py` | One long ideal-link run with saved states, then short continuations through each link from rounds 100 and 300; `studies/lm_stages.py` draws the result |
 | `train_hf.py` | DiLoCo on a Hugging Face causal LM (Pythia) with every inter-site update sent through the simulated link |
 | `kaggle/pythia410m_kaggle.ipynb` | Self-contained Kaggle notebook (writes `xdc/` and `train_hf.py`, runs 410M on a T4) |
 | `xdc/weather.py` | Time-varying link: SNR drift, dips, outages; conventional lane with a chosen margin; per-round link schedule |
