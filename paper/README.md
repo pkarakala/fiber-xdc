@@ -32,7 +32,7 @@ cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
 
 ## Open items (red TODOs in the PDF)
 
-1. Author name, affiliation, email.
+1. Author email.
 2. Pythia-1B: two link cases still running; fill the pending rows of Table 5.
 3. Code link: the repository is private.
 4. Acknowledgments and AI-assistance statement.
