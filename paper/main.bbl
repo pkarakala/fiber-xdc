@@ -1,4 +1,4 @@
-\begin{thebibliography}{26}
+\begin{thebibliography}{18}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -22,6 +22,47 @@ Arthur Douillard, Yanislav Donchev, Keith Rush, Satyen Kale, Zachary Charles,
   distributed free lunch.
 \newblock \emph{arXiv preprint arXiv:2501.18512}, 2025.
 
+\bibitem[Rouhani et~al.(2023)Rouhani, Zhao, More, Hall, Khodamoradi, Deng,
+  Choudhary, Cornea, Dellinger, Denolf, et~al.]{rouhani2023mx}
+Bita~Darvish Rouhani, Ritchie Zhao, Ankit More, Mathew Hall, Alireza
+  Khodamoradi, Summer Deng, Dhruv Choudhary, Marius Cornea, Eric Dellinger,
+  Kristof Denolf, et~al.
+\newblock Microscaling data formats for deep learning.
+\newblock \emph{arXiv preprint arXiv:2310.10537}, 2023.
+
+\bibitem[Poggiolini et~al.(2014)Poggiolini, Bosco, Carena, Curri, Jiang, and
+  Forghieri]{poggiolini2014gn}
+Pierluigi Poggiolini, Gabriella Bosco, Andrea Carena, Vittorio Curri, Yanchao
+  Jiang, and Fabrizio Forghieri.
+\newblock The {GN}-model of fiber non-linear propagation and its applications.
+\newblock \emph{Journal of Lightwave Technology}, 32\penalty0 (4):\penalty0
+  694--721, 2014.
+
+\bibitem[Shannon(1959)]{shannon1959fidelity}
+Claude~E. Shannon.
+\newblock Coding theorems for a discrete source with a fidelity criterion.
+\newblock \emph{IRE National Convention Record}, 7\penalty0 (4):\penalty0
+  142--163, 1959.
+
+\bibitem[Biderman et~al.(2023)Biderman, Schoelkopf, Anthony, Bradley, O'Brien,
+  Hallahan, Khan, Purohit, Prashanth, Raff, Skowron, Sutawika, and van~der
+  Wal]{biderman2023pythia}
+Stella Biderman, Hailey Schoelkopf, Quentin Anthony, Herbie Bradley, Kyle
+  O'Brien, Eric Hallahan, Mohammad~Aflah Khan, Shivanshu Purohit, USVSN~Sai
+  Prashanth, Edward Raff, Aviya Skowron, Lintang Sutawika, and Oskar van~der
+  Wal.
+\newblock Pythia: A suite for analyzing large language models across training
+  and scaling.
+\newblock In \emph{Proceedings of the 40th International Conference on Machine
+  Learning (ICML)}, volume 202 of \emph{PMLR}, 2023.
+
+\bibitem[Merity et~al.(2017)Merity, Xiong, Bradbury, and
+  Socher]{merity2017wikitext}
+Stephen Merity, Caiming Xiong, James Bradbury, and Richard Socher.
+\newblock Pointer sentinel mixture models.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2017.
+
 \bibitem[Stich(2019)]{stich2019local}
 Sebastian~U. Stich.
 \newblock Local {SGD} converges fast and communicates little.
@@ -38,14 +79,6 @@ H.~Brendan McMahan, Eider Moore, Daniel Ramage, Seth Hampson, and Blaise
   Artificial Intelligence and Statistics (AISTATS)}, volume~54 of \emph{PMLR},
   2017.
 
-\bibitem[Reddi et~al.(2021)Reddi, Charles, Zaheer, Garrett, Rush,
-  Kone{\v{c}}n{\'y}, Kumar, and McMahan]{reddi2021adaptive}
-Sashank Reddi, Zachary Charles, Manzil Zaheer, Zachary Garrett, Keith Rush,
-  Jakub Kone{\v{c}}n{\'y}, Sanjiv Kumar, and H.~Brendan McMahan.
-\newblock Adaptive federated optimization.
-\newblock In \emph{International Conference on Learning Representations
-  (ICLR)}, 2021.
-
 \bibitem[Charles et~al.(2025)Charles, Teston, Dery, Rush, Fallen, Garrett,
   Szlam, and Douillard]{charles2025scaling}
 Zachary Charles, Gabriel Teston, Lucio Dery, Keith Rush, Nova Fallen, Zachary
@@ -61,13 +94,6 @@ Zachary Charles, Gabriel Teston, Lucio Dery, Keith Rush, Nova Fallen, Zachary
 Dan Alistarh, Demjan Grubic, Jerry Li, Ryota Tomioka, and Milan Vojnovic.
 \newblock {QSGD}: Communication-efficient {SGD} via gradient quantization and
   encoding.
-\newblock In \emph{Advances in Neural Information Processing Systems
-  (NeurIPS)}, 2017.
-
-\bibitem[Wen et~al.(2017)Wen, Xu, Yan, Wu, Wang, Chen, and Li]{wen2017terngrad}
-Wei Wen, Cong Xu, Feng Yan, Chunpeng Wu, Yandan Wang, Yiran Chen, and Hai Li.
-\newblock {TernGrad}: Ternary gradients to reduce communication in distributed
-  deep learning.
 \newblock In \emph{Advances in Neural Information Processing Systems
   (NeurIPS)}, 2017.
 
@@ -97,27 +123,12 @@ Hanlin Tang, Shaoduo Gan, Ammar~Ahmad Awan, Samyam Rajbhandari, Conglong Li,
 \newblock In \emph{Proceedings of the 38th International Conference on Machine
   Learning (ICML)}, volume 139 of \emph{PMLR}, 2021.
 
-\bibitem[Lin et~al.(2018)Lin, Han, Mao, Wang, and Dally]{lin2018dgc}
-Yujun Lin, Song Han, Huizi Mao, Yu~Wang, and William~J. Dally.
-\newblock Deep gradient compression: Reducing the communication bandwidth for
-  distributed training.
-\newblock In \emph{International Conference on Learning Representations
-  (ICLR)}, 2018.
-
 \bibitem[Vogels et~al.(2019)Vogels, Karimireddy, and Jaggi]{vogels2019powersgd}
 Thijs Vogels, Sai~Praneeth Karimireddy, and Martin Jaggi.
 \newblock {PowerSGD}: Practical low-rank gradient compression for distributed
   optimization.
 \newblock In \emph{Advances in Neural Information Processing Systems
   (NeurIPS)}, 2019.
-
-\bibitem[Rouhani et~al.(2023)Rouhani, Zhao, More, Hall, Khodamoradi, Deng,
-  Choudhary, Cornea, Dellinger, Denolf, et~al.]{rouhani2023mx}
-Bita~Darvish Rouhani, Ritchie Zhao, Ankit More, Mathew Hall, Alireza
-  Khodamoradi, Summer Deng, Dhruv Choudhary, Marius Cornea, Eric Dellinger,
-  Kristof Denolf, et~al.
-\newblock Microscaling data formats for deep learning.
-\newblock \emph{arXiv preprint arXiv:2310.10537}, 2023.
 
 \bibitem[Masnick and Wolf(1967)]{masnick1967uep}
 Burt Masnick and Jack Wolf.
@@ -139,78 +150,5 @@ Mohammad~Mohammadi Amiri and Deniz G{\"u}nd{\"u}z.
   gradient descent over-the-air.
 \newblock \emph{IEEE Transactions on Signal Processing}, 68:\penalty0
   2155--2169, 2020.
-
-\bibitem[Goblick(1965)]{goblick1965analog}
-Thomas~J. Goblick.
-\newblock Theoretical limitations on the transmission of data from analog
-  sources.
-\newblock \emph{IEEE Transactions on Information Theory}, 11\penalty0
-  (4):\penalty0 558--567, 1965.
-
-\bibitem[Gastpar et~al.(2003)Gastpar, Rimoldi, and Vetterli]{gastpar2003tocode}
-Michael Gastpar, Bixio Rimoldi, and Martin Vetterli.
-\newblock To code, or not to code: Lossy source-channel communication
-  revisited.
-\newblock \emph{IEEE Transactions on Information Theory}, 49\penalty0
-  (5):\penalty0 1147--1158, 2003.
-
-\bibitem[Poggiolini et~al.(2014)Poggiolini, Bosco, Carena, Curri, Jiang, and
-  Forghieri]{poggiolini2014gn}
-Pierluigi Poggiolini, Gabriella Bosco, Andrea Carena, Vittorio Curri, Yanchao
-  Jiang, and Fabrizio Forghieri.
-\newblock The {GN}-model of fiber non-linear propagation and its applications.
-\newblock \emph{Journal of Lightwave Technology}, 32\penalty0 (4):\penalty0
-  694--721, 2014.
-
-\bibitem[Ferrari et~al.(2020)Ferrari, Filer, Balasubramanian, Yin, {Le Rouzic},
-  Kundr{\'a}t, Grammel, Galimberti, and Curri]{ferrari2020gnpy}
-Alessio Ferrari, Mark Filer, Karthikeyan Balasubramanian, Yawei Yin, Esther {Le
-  Rouzic}, Jan Kundr{\'a}t, Gert Grammel, Gabriele Galimberti, and Vittorio
-  Curri.
-\newblock {GNPy}: An open source application for physical layer aware open
-  optical networks.
-\newblock \emph{Journal of Optical Communications and Networking}, 12\penalty0
-  (6):\penalty0 C31--C40, 2020.
-
-\bibitem[Petrovich et~al.(2025)Petrovich, {Numkam Fokoua}, Chen, Sakr, Adamu,
-  Hassan, Wu, {Fatobene Ando}, Papadimopoulos, Sandoghchi, Jasion, and
-  Poletti]{petrovich2025hollow}
-Marco Petrovich, Eric {Numkam Fokoua}, Yong Chen, Hesham Sakr, Abubakar~Isa
-  Adamu, Rosdi Hassan, Dong Wu, Ron {Fatobene Ando}, Athanasios Papadimopoulos,
-  Seyed~Reza Sandoghchi, Gregory Jasion, and Francesco Poletti.
-\newblock Broadband optical fibre with an attenuation lower than 0.1 decibel
-  per kilometre.
-\newblock \emph{Nature Photonics}, 19\penalty0 (11):\penalty0 1203--1208, 2025.
-
-\bibitem[Shannon(1959)]{shannon1959fidelity}
-Claude~E. Shannon.
-\newblock Coding theorems for a discrete source with a fidelity criterion.
-\newblock \emph{IRE National Convention Record}, 7\penalty0 (4):\penalty0
-  142--163, 1959.
-
-\bibitem[Biderman et~al.(2023)Biderman, Schoelkopf, Anthony, Bradley, O'Brien,
-  Hallahan, Khan, Purohit, Prashanth, Raff, Skowron, Sutawika, and van~der
-  Wal]{biderman2023pythia}
-Stella Biderman, Hailey Schoelkopf, Quentin Anthony, Herbie Bradley, Kyle
-  O'Brien, Eric Hallahan, Mohammad~Aflah Khan, Shivanshu Purohit, USVSN~Sai
-  Prashanth, Edward Raff, Aviya Skowron, Lintang Sutawika, and Oskar van~der
-  Wal.
-\newblock Pythia: A suite for analyzing large language models across training
-  and scaling.
-\newblock In \emph{Proceedings of the 40th International Conference on Machine
-  Learning (ICML)}, volume 202 of \emph{PMLR}, 2023.
-
-\bibitem[Merity et~al.(2017)Merity, Xiong, Bradbury, and
-  Socher]{merity2017wikitext}
-Stephen Merity, Caiming Xiong, James Bradbury, and Richard Socher.
-\newblock Pointer sentinel mixture models.
-\newblock In \emph{International Conference on Learning Representations
-  (ICLR)}, 2017.
-
-\bibitem[Loshchilov and Hutter(2019)]{loshchilov2019adamw}
-Ilya Loshchilov and Frank Hutter.
-\newblock Decoupled weight decay regularization.
-\newblock In \emph{International Conference on Learning Representations
-  (ICLR)}, 2019.
 
 \end{thebibliography}
