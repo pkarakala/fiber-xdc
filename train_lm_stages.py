@@ -114,7 +114,7 @@ def main():
     ap.add_argument("--stages", default="100,300", help="rounds of the base run to branch from")
     ap.add_argument("--stage", type=int, help="branch phase: which stage")
     ap.add_argument("--branch", type=int, default=40, help="rounds per branch")
-    ap.add_argument("--only", default="", help="comma-separated branch names")
+    ap.add_argument("--only", default="", help="branch names separated by |")
     ap.add_argument("--sites", type=int, default=4)
     ap.add_argument("--inner-steps", type=int, default=8)
     ap.add_argument("--seq", type=int, default=64)
@@ -166,7 +166,7 @@ def main():
         print("done", flush=True)
         return
 
-    only = [o.strip() for o in a.only.split(",") if o.strip()]
+    only = [o.strip() for o in a.only.split("|") if o.strip()]
     key = str(a.stage)
     res["branches"].setdefault(key, {})
     for name, cfg in BRANCHES.items():
