@@ -1,16 +1,17 @@
 % Figure 3: which bits must arrive exactly.
 \begin{tikzpicture}[x=0.44cm,y=0.45cm,font=\footnotesize,
-  exact/.style={fill=red!60!black},noisy/.style={fill=gray!18}]
+  cell/.style={draw=black!75,line width=0.4pt,rounded corners=1pt},
+  exact/.style={cell,fill=dred},noisy/.style={cell,fill=dsky}]
   % bf16
-  \node[anchor=west,font=\small\bfseries] at (0,3.1) {bf16};
-  \node[anchor=west] at (2.2,3.1) {16 bits per value};
+  \node[anchor=west,font=\small\bfseries,text=dblue] at (0,3.1) {bf16};
+  \node[anchor=west] at (2.4,3.1) {16 bits per value};
   \draw[noisy] (0,1.6) rectangle (1,2.5);
   \foreach \i in {1,...,8} {\draw[exact] (\i,1.6) rectangle (\i+1,2.5);}
   \foreach \i in {9,...,15} {\draw[noisy] (\i,1.6) rectangle (\i+1,2.5);}
   \node[below] at (0.5,1.55) {sign}; \node[below] at (5,1.55) {exponent}; \node[below] at (12.5,1.55) {mantissa};
   % block code
-  \node[anchor=west,font=\small\bfseries] at (0,-0.6) {Block code};
-  \node[anchor=west] at (5.0,-0.6) {$K$ bits per value, one scale per 32 values};
+  \node[anchor=west,font=\small\bfseries,text=dblue] at (0,-0.6) {Block code};
+  \node[anchor=west] at (5.2,-0.6) {$K$ bits per value, one scale per 32 values};
   \foreach \i in {0,...,3} {\draw[exact] (\i,-2.1) rectangle (\i+1,-1.2);}
   \foreach \g in {0,1,2} {\foreach \i in {0,1,2} {\draw[noisy] (4.5+\g*3.4+\i,-2.1) rectangle (5.5+\g*3.4+\i,-1.2);}}
   \node at (15.2,-1.65) {$\cdots$};

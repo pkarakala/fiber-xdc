@@ -47,7 +47,7 @@ from-scratch section uses the last 3 rounds, so a few single-seed entries differ
 
 ## Open items
 
-1. Acknowledgments and AI-assistance statement (red TODO in the PDF).
+1. Check the Center for Scientific Computing's required acknowledgment wording.
 2. The repository link assumes the repo is public by submission.
 3. Volume and page numbers of the older journal references (Masnick and Wolf 1967, Shannon
    1959, Amiri and Gündüz 2020) were written from memory; check before submission.
