@@ -9,6 +9,7 @@
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{float}
 \usepackage{microtype}
 \usepackage{xcolor}
 \usepackage{tikz}
@@ -300,12 +301,13 @@ Kaggle compute, anyone to thank by name, and a statement on AI assistance.}
 \bibliographystyle{unsrtnat}
 \bibliography{refs}}
 
+\clearpage
 \appendix
 \section{Supporting Measurements}
 \label{app:detail}
 All on the toy task, 8 seeds unless noted, mean $\pm$ s.e.
 
-\begin{table}[h]
+\begin{table}[H]
 \centering\small
 \caption{Bursts against scattered errors at equal average BER. Bursts are 64\,b,
 1\,kb and 16\,kb long.}
@@ -320,7 +322,7 @@ bf16, all bits, $10^{-5}$ & 8/8 diverge & 8/8, 3/8, 0/8 \\
 \end{tabular}
 \end{table}
 
-\begin{table}[h]
+\begin{table}[H]
 \centering\small
 \caption{Penalty (\%) against rounds missed per site, 80 rounds.}
 \begin{tabular}{@{}lrr@{}}
@@ -334,7 +336,7 @@ Rounds missed & Short outages & Long outages \\
 \end{tabular}
 \end{table}
 
-\begin{table}[h]
+\begin{table}[H]
 \centering\small
 \caption{Penalty (\%) against training length. ``Tracked'': the hub applies the
 update as decoded (4 seeds).}
