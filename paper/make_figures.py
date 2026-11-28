@@ -82,7 +82,7 @@ def fig_budget():
     b.set_xticks(d); b.set_xticklabels([str(x) if x in (80, 300, 1000, 4000) else "" for x in d]); b.minorticks_off()
     b.set_yticks([30, 50, 100, 200, 400, 600]); b.set_yticklabels(["30", "50", "100", "200", "400", "600"])
     b.set_ylim(25, 700)
-    b.set_xlabel("Distance (km), standard fibre")
+    b.set_xlabel("Distance (km), standard fiber")
     b.set_ylabel(r"$10^9$ update values / s per wavelength")
     b.set_title("(b) Link budget, toy-task need", loc="left")
     b.legend(loc="upper center", bbox_to_anchor=(0.5, -0.27), ncol=2, handletextpad=0.4, columnspacing=1.0,
