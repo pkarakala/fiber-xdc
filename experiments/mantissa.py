@@ -1,7 +1,7 @@
 """Mantissa-only compression of the outer updates, against a shared block exponent.
 
-    python3 studies/mantissa.py            # toy task, 8 seeds, a few minutes on 4 cores
-    python3 studies/mantissa.py --replot
+    python3 experiments/mantissa.py            # toy task, 8 seeds, a few minutes on 4 cores
+    python3 experiments/mantissa.py --replot
 
 Two ways to spend bits on an update value:
 

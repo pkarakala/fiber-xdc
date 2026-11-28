@@ -17,6 +17,6 @@ source cluster/pod/common.sh
 
 python -c "import torch; print('cuda available:', torch.cuda.is_available()); print(torch.cuda.get_device_name(0), round(torch.cuda.get_device_properties(0).total_memory / 2**30, 1), 'GB')"
 
-python train_hf.py --model EleutherAI/pythia-70m --rounds 2 --only fp32,mx8 \
+python experiments/train_hf.py --model EleutherAI/pythia-70m --rounds 2 --only fp32,mx8 \
     --device cuda --state-dir "$STATE_DIR" --out results/pod/smoke_test.json
 echo "SMOKE TEST PASSED"
