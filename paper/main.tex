@@ -11,6 +11,8 @@
 \usepackage{booktabs}
 \usepackage{microtype}
 \usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage[font=small,labelfont=bf]{caption}
 \usepackage[colorlinks=true,linkcolor=black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
@@ -29,139 +31,127 @@
 \maketitle
 
 \begin{abstract}
-DiLoCo-style training lets one model train across datacenters, but each
-synchronization still sends a model-sized update over long-haul fiber. Optical links
-are built to be error-free at five-nines availability. We measure what a training run
-needs instead, by training through a simulated coherent link, and express it as three
-requirements: update fidelity, availability, and integrity of scale bits. On a small
-task trained to convergence (8 seeds), 17\,dB of fidelity (5 bits per value) and
-98\pct{} availability suffice. Fewer bits triple the update rate per wavelength at
-1000\,km; relaxed availability adds 4 to 14\pct; the Shannon bound is $2.8\times$
-further. Unequal error protection loses to sending fewer bits. Early in training, a
-70M-parameter language model needs about 1 bit per value, yet a $10^{-6}$ error rate
-on scale bits destroys the run. Results are simulation only.
+DiLoCo-style training spans datacenters, but every synchronization sends a
+model-sized update over long-haul fiber. Optical links are built to be error-free at
+five-nines availability. We measure what training needs instead, by training through
+a simulated coherent link. On a small task trained to convergence (8 seeds), 17\,dB
+of update fidelity (5 bits per value) and 98\pct{} availability suffice. Sending
+fewer bits triples the update rate per wavelength at 1000\,km; relaxed availability
+adds 4 to 14\pct; the Shannon bound is $2.8\times$ further. Unequal error protection
+loses to sending fewer bits. Early in training, a 70M-parameter language model
+needs about 1 bit per value, yet a $10^{-6}$ error rate on scale bits destroys the
+run. Simulation only.
 \end{abstract}
 
 \section{Introduction}
 
-DiLoCo~\cite{douillard2023diloco} trains a model on several sites that synchronize
-only every $H$ steps, and Streaming DiLoCo~\cite{douillard2025streaming} staggers and
-quantizes that exchange. The exchange still crosses a wide-area optical network.
+DiLoCo~\cite{douillard2023diloco} trains one model on several sites that synchronize
+every $H$ steps (Figure~\ref{fig:system}); Streaming
+DiLoCo~\cite{douillard2025streaming} staggers and quantizes the exchange. The
+exchange crosses a long-haul optical link.
 
-An optical link budget walks from launch power to received SNR and ends with one
-question: is there margin for an error-free link at 99.999\pct{} availability? That
-target comes from carrying arbitrary data. A training run averages noisy gradients,
-tolerates quantization, and tolerates workers that drop
-out~\cite{douillard2023diloco}. We keep the dB walk and replace the last question
-with a measured one (Figure~\ref{fig:budget}): what fidelity, availability and
-integrity does the run need? Our findings:
+Such links are budgeted for one outcome: error-free bits at 99.999\pct{}
+availability. Training does not need that. It averages noisy gradients and tolerates
+quantization and dropped workers~\cite{douillard2023diloco}. We keep the dB budget
+and ask instead what the run needs. We find:
 
 \begin{itemize}\itemsep0pt
-\item \textbf{Fidelity sets bits per value, and that is most of the gain.} 5 bits
-instead of 16 carries $3.0\times$ more update values per wavelength. This agrees
-with the 4-bit updates of Streaming DiLoCo and is a baseline, not a new result.
-\item \textbf{Unequal error protection loses to fewer bits} (a negative result).
-A bit that tolerates a 10\pct{} error rate is better left unsent.
-\item \textbf{Only scale bits need exact delivery.} Errors elsewhere act like
-Gaussian noise of equal power; one error event in a scale can end a run.
-\item \textbf{A language model early in training needs far less fidelity} (about 1
-bit per value over 340 rounds of Pythia-70M), with the same cliff for scale bits.
+\item \textbf{Fewer bits are most of the gain.} 5 bits instead of 16 carries
+$3.0\times$ more update values. Streaming DiLoCo already sends 4; this is the
+baseline.
+\item \textbf{Unequal error protection loses to fewer bits.} A bit that tolerates
+10\pct{} errors is better left unsent.
+\item \textbf{Only scale bits need exact delivery.} Other errors act like noise of
+equal power.
+\item \textbf{Early language-model training needs about 1 bit per value}, with the
+same cliff for scale bits.
 \end{itemize}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{figures/diag_system.pdf}
-\caption{Setup. $K$ sites take $H$ local steps, then exchange updates with a hub over
-a simulated long-haul link, which distorts both directions.}
-\label{fig:system}
-\end{figure}
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/diag_budget.pdf}
-\caption{A conventional link budget and the budget for learning share the dB walk and
-differ in the last step. Numbers are for 1000\,km of standard fibre and the needs
-measured on the toy task (Section~\ref{sec:exp}). The margins assume SNR drift with a
-standard deviation of 0.5\,dB.}
-\label{fig:budget}
+\input{figures/diag_system}
+\caption{Setup. Each site trains alone, sends its update over long-haul fiber, and
+receives the averaged model back. We simulate the fiber link.}
+\label{fig:system}
 \end{figure*}
 
 \section{A Link Budget for Learning}
 
-\paragraph{Setup.} We simulate DiLoCo with $K{=}4$ sites and a hub
-(Figure~\ref{fig:system}). Sites send pseudo-gradients up; the hub averages them,
-takes the outer step, and sends the outer update down. Both directions pass through a
-\emph{channel} that models the link.
+\paragraph{Setup.} $K{=}4$ sites and a hub. Sites send pseudo-gradients; the hub
+averages them, takes the outer step, and returns the update. Both directions cross
+the simulated link.
 
-\paragraph{Three needs.} \emph{Fidelity} is the signal-to-distortion ratio an update
-$u$ arrives with, $\mathrm{SDR}=\lVert u\rVert^2/\lVert\hat u-u\rVert^2$, measured on
-the real update. It puts quantization, bit errors and noise on one axis and fixes
-the bits per value worth sending. \emph{Availability} is the share of rounds a site
-may miss; it fixes the SNR margin held against drift. \emph{Integrity} concerns bits
-whose errors are unbounded (Figure~\ref{fig:bits}): exponents and shared block
-scales.
+\paragraph{Three needs.} \emph{Fidelity}: the signal-to-distortion ratio of a
+received update, $\mathrm{SDR}=\lVert u\rVert^2/\lVert\hat u-u\rVert^2$. It puts
+quantization, bit errors and noise on one axis and sets the bits per value.
+\emph{Availability}: the share of rounds a site may miss. It sets the SNR margin
+(Figure~\ref{fig:budget}). \emph{Integrity}: exact delivery of the bits whose errors
+are unbounded (Figure~\ref{fig:bits}).
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{figures/diag_bits.pdf}
-\caption{Update formats. The block code follows the structure of microscaling
-formats~\cite{rouhani2023mx}. ``mx8'' is the block code with $K{=}8$.}
+\input{figures/diag_budget}
+\caption{Link budget, 1000\,km of standard fibre. Training tolerates 2\pct{}
+downtime, so it needs 1.0\,dB of margin where a conventional link holds 2.1\,dB
+(SNR drift of 0.5\,dB s.d.).}
+\label{fig:budget}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\input{figures/diag_bits}
+\caption{Update formats. The block code follows microscaling
+formats~\cite{rouhani2023mx}; ``mx8'' has $K{=}8$.}
 \label{fig:bits}
 \end{figure}
 
-\paragraph{Link model.} A route is a chain of 80\,km spans of G.652 fibre with 5\,dB
-noise-figure amplifiers. Each amplifier adds ASE noise, each span adds nonlinear
-interference from the closed-form GN model~\cite{poggiolini2014gn}, and a launch power
-sweep finds the optimum. The transceiver runs at 130\,GBd with a 21\,dB SNR ceiling.
-Formats are chosen against a soft-decision FEC modelled as a threshold (25\pct{}
-overhead, pre-FEC BER $2\times10^{-2}$). Links drift, dip and drop out in time, and
-residual errors can be scattered or bursty. FEC parameters and drift statistics are
-assumptions, not measurements.
+\paragraph{Link model.} 80\,km spans of G.652 fibre, 5\,dB noise-figure amplifiers,
+nonlinear interference from the closed-form GN model~\cite{poggiolini2014gn}, optimum
+launch power, and a 130\,GBd transceiver with a 21\,dB SNR ceiling. FEC is a
+threshold model (25\pct{} overhead, pre-FEC BER $2\times10^{-2}$). SNR drifts and
+drops out; errors are scattered or bursty. FEC and drift parameters are assumptions.
 
-\paragraph{Yardstick.} A dual-polarization symbol at SNR $\gamma$ carries at most
-$2\log_2(1+\gamma)$ bits, and a Gaussian source needs $\tfrac12\log_2\mathrm{SDR}$
-bits per value~\cite{shannon1959fidelity}. Their ratio bounds update values per
-symbol.
+\paragraph{Yardstick.} A symbol at SNR $\gamma$ carries at most $2\log_2(1+\gamma)$
+bits; a Gaussian source needs $\tfrac12\log_2\mathrm{SDR}$ bits per
+value~\cite{shannon1959fidelity}. Their ratio bounds update values per symbol.
 
 \section{Experiments}
 \label{sec:exp}
 
-We report the \emph{penalty}: the relative increase in final validation loss against
-an ideal link with the same seed. Three setups:
-\textbf{(i) Toy:} a 22k-parameter MLP on a non-IID teacher--student task, $H{=}50$,
-Nesterov outer step, trained to convergence, 8 seeds.
-\textbf{(ii) From scratch:} the Pythia-70M
-architecture~\cite{biderman2023pythia} from random weights on
-WikiText-2~\cite{merity2017wikitext}, $H{=}8$, Nesterov outer step, \scratchseeds.
-\textbf{(iii) Fine-tuning:} pretrained Pythia-160M, 410M and 1B, $H{=}8$, learning
-rate $10^{-5}$, plain averaging, 30 rounds.
+\emph{Penalty} is the relative increase in final validation loss against an ideal
+link, same seed.
+\textbf{Toy:} 22k-parameter MLP, non-IID teacher--student task, $H{=}50$, Nesterov
+outer step, trained to convergence, 8 seeds.
+\textbf{From scratch:} Pythia-70M~\cite{biderman2023pythia} from random weights on
+WikiText-2~\cite{merity2017wikitext}, $H{=}8$, \scratchseeds.
+\textbf{Fine-tuning:} pretrained Pythia-160M, 410M and 1B, $H{=}8$, plain
+averaging, 30 rounds.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_results.pdf}
-\caption{(a) Toy task: penalty against delivered fidelity; bars are standard errors
-over 8 seeds; labels give $K$. (b) Update values per second per wavelength against
-distance, for the toy-task need. (c) Pythia-410M fine-tuning: each dot is one seed
-against the ideal link of the same seed; bars are mean and 95\pct{} $t$-interval; the
-band is the ideal link's seed-to-seed standard deviation (0.21\pct).}
+\caption{(a) Toy task: penalty against delivered fidelity (s.e.\ over 8 seeds;
+labels give $K$). (b) Update rate per wavelength against distance for the toy-task
+need. (c) Pythia-410M fine-tuning: each dot is one seed against its own ideal-link
+run; bars are mean and 95\pct{} interval; the band is the ideal link's seed-to-seed
+s.d.\ (0.21\pct).}
 \label{fig:results}
 \end{figure*}
 
-\paragraph{Bits per value.} On the toy task, added Gaussian noise crosses a 1\pct{}
-penalty near 17\,dB (Figure~\ref{fig:results}a). A 5-bit block code delivers 21\,dB
-at $+0.4\pm0.3$\pct; 4 bits cost $+1.8\pm0.3$\pct.
+\paragraph{Bits per value.} Added noise crosses a 1\pct{} penalty near 17\,dB
+(Figure~\ref{fig:results}a). A 5-bit block code delivers 21\,dB at
+$+0.4\pm0.3$\pct; 4 bits cost $+1.8\pm0.3$\pct.
 
-\paragraph{Bit errors and unequal protection.} Errors in element bits fall on the
-noise curve above about 8\,dB, so SDR predicts their cost. The design this project
-started from puts the bits of an 8-bit format on lanes of different protection. It
-delivers 18\,dB, the quality of a 4-to-5-bit code, while sending 8.25 bits
-(Table~\ref{tab:toy}). The 5-bit code on a standard lane carries 31\pct{} more at
-equal or lower loss.
+\paragraph{Unequal error protection.} Errors in element bits fall on the noise
+curve, so SDR predicts their cost. An 8-bit format with its low bits on lightly
+protected lanes delivers 18\,dB, the quality of a 4-to-5-bit code, while sending
+8.25 bits (Table~\ref{tab:toy}). The 5-bit code on a standard lane carries 31\pct{}
+more at equal or lower loss.
 
 \begin{table}[t]
 \centering\small
-\caption{Toy task, 40 rounds, 8 seeds (mean $\pm$ s.e.), 1000\,km link at 12.4\,dB
-SNR. Rate in $10^9$ update values per second per wavelength.}
+\caption{Toy task, 40 rounds, 8 seeds (mean $\pm$ s.e.), 1000\,km at 12.4\,dB SNR.
+Rate in $10^9$ update values per second per wavelength.}
 \label{tab:toy}
 \begin{tabular}{@{}lrrr@{}}
 \toprule
@@ -177,28 +167,24 @@ Transport & SDR (dB) & Penalty (\%) & Rate \\
 \end{table}
 
 \paragraph{Scale bits.} At a block-scale BER of $10^{-3}$, 8 of 8 toy runs diverge
-with scattered errors and 0 of 8 when the same errors arrive in 16\,kb bursts. Damage
-follows the number of error \emph{events}, not the BER, so the requirement is an
-errored-frame rate, and a failed frame must be dropped, not delivered
-(Appendix~\ref{app:detail}).
+with scattered errors and 0 of 8 when the same errors arrive in 16\,kb bursts.
+Damage follows error \emph{events}, not BER. The requirement is an errored-frame
+rate, and a failed frame must be dropped (Appendix~\ref{app:detail}).
 
-\paragraph{Replica drift.} Each site applies its own distorted copy of the outer
-update, so errors accumulate: the unequal-protection link goes from $+0.8\pm0.4$\pct{}
-at 40 rounds to $+28.6\pm3.7$\pct{} at 640. For quantization the fix is free: the hub
-applies the update as the sites will decode it, after which 4-bit and 5-bit codes
-show no penalty at 640 rounds. Random errors cannot be tracked this way and need
-periodic exact resynchronization.
+\paragraph{Replica drift.} Each site applies its own distorted copy of the update,
+so errors accumulate: unequal protection costs $+0.8\pm0.4$\pct{} at 40 rounds and
+$+28.6\pm3.7$\pct{} at 640. For quantization the fix is free: the hub applies the
+update as the sites decode it, and 4- and 5-bit codes then show no penalty at 640
+rounds. Random errors need periodic exact resynchronization.
 
-\paragraph{Downtime and margin.} A site that misses 2\pct{} of rounds costs
-$+0.8\pm1.3$\pct; 10\pct{} costs $+2.4\pm1.1$\pct. Holding margin for 98\pct{} instead
-of 99.999\pct{} availability frees 1.1\,dB.
+\paragraph{Downtime.} Missing 2\pct{} of rounds costs $+0.8\pm1.3$\pct; 10\pct{}
+costs $+2.4\pm1.1$\pct.
 
-\paragraph{What the budget buys.} Table~\ref{tab:budget} prices the needs at 1000\,km
-(Figure~\ref{fig:results}b for other distances). Fewer bits give $3.0\times$.
-Relaxed margin gives 4 to 14\pct{} depending on distance. The remaining $2.8\times$
-is $1.8\times$ source coding (a uniform 5-bit code spends 5.25 bits where
-rate--distortion theory needs 2.9) times $1.5\times$ channel coding (the modem
-carries 6.8 bits per symbol where capacity is 10.4).
+\paragraph{What the budget buys.} Table~\ref{tab:budget} prices the needs at
+1000\,km; Figure~\ref{fig:results}b covers other distances. The remaining
+$2.8\times$ is $1.8\times$ source coding (5.25 bits sent where rate--distortion
+theory needs 2.9) times $1.5\times$ channel coding (6.8 bits per symbol where
+capacity is 10.4).
 
 \begin{table}[t]
 \centering\small
@@ -216,42 +202,42 @@ Shannon bound at 17\,dB SDR & 471 & $\times2.8$ \\
 \end{tabular}
 \end{table}
 
-\paragraph{Language model from scratch.} Table~\ref{tab:lm} repeats the measurements
-on Pythia-70M: full runs for rounds 0--50, and 40-round continuations from ideal-link
-checkpoints at rounds 100 and 300. Noise as strong as the update (0\,dB) and a 1-bit
-code stay within run-to-run noise in every window, so the need does not tighten through 340
-rounds (loss $10.1\rightarrow5.7$). Element bits tolerate a BER of $10^{-2}$; block
-scales at $10^{-6}$ end the run. Downtime costs in proportion.
+\paragraph{Language model from scratch.} Table~\ref{tab:lm} repeats the
+measurements on Pythia-70M: full runs for rounds 0--50, and 40-round continuations
+from ideal-link checkpoints at rounds 100 and 300. Noise as strong as the update
+(0\,dB) and a 1-bit code stay within run-to-run noise in every window; the need
+does not tighten through 340 rounds (loss $10.1\rightarrow5.7$). Element bits
+tolerate a BER of $10^{-2}$. Block scales at $10^{-6}$ end the run.
 
-Coarse codes score \emph{below} the ideal link. This is a step-size effect: the 1-bit
-code shrinks each update by $0.64$, and an ideal link with the outer step scaled by
-$0.64$ gains the same. A compressed link must be compared against a tuned baseline.
+Coarse codes score \emph{below} the ideal link. This is a step-size effect: the
+1-bit code shrinks each update by $0.64$, and an ideal link with the outer step
+scaled by $0.64$ gains the same. Compressed links must be compared against a tuned
+baseline.
 
 \begin{table}[t]
 \centering\small
-\caption{Pythia-70M from scratch: loss relative to the ideal link (\%), mean of the
-last 5 rounds of each window, with a 95\pct{} $t$-interval where $n>1$. Quantized
-codes use a tracked downlink. ``Short'' and ``long'' outages last about 1 and 8 rounds.}
+\caption{Pythia-70M from scratch: loss against the ideal link (\%), mean of the last
+5 rounds of each window, 95\pct{} interval where $n>1$. Quantized codes use a
+tracked downlink. Short and long outages last about 1 and 8 rounds.}
 \label{tab:lm}
 \input{tables/lm_scratch}
 \end{table}
 
-The model is far from converged, and the 1-bit code that works here fails on the
-converged toy task. The supported range is 1 to 5 bits per value.
+The model is far from converged, and the 1-bit code fails on the converged toy
+task. The supported range is 1 to 5 bits per value.
 
-\paragraph{Model size.} Table~\ref{tab:ft} fine-tunes larger pretrained models
-through the unequal-protection link. No mean gap exceeds 0.1\pct, and bf16 with every bit
-exposed at BER $10^{-6}$ diverged in round 1 in all 10 runs attempted. These runs
-are short and gentle: by the from-scratch results almost any link would pass, so they
-confirm the scale-bit cliff at size but do not separate link designs. At 1B all four
-unequal-protection gaps are positive; two seeds cannot tell a small cost from chance.
+\paragraph{Model size.} Table~\ref{tab:ft} fine-tunes larger models through the
+unequal-protection link. No mean gap exceeds 0.1\pct. bf16 with every bit exposed at
+BER $10^{-6}$ diverged in round 1 in all 10 runs. These runs are short and gentle,
+so they confirm the scale-bit cliff at size but do not separate link designs. At 1B
+all four unequal-protection gaps are positive; two seeds cannot tell a small cost
+from chance.
 
 \begin{table}[t]
 \centering\small
 \caption{Fine-tuning, 30 rounds, paired by seed. Gap is mean with s.d.\ (160M), mean
-$\pm$ 95\pct{} $t$-interval (410M), or per-seed values (1B). UEP: unequal
-protection at end-of-life BERs ($2.3\times10^{-2}$ low bits) or stress BERs
-($10^{-1}$ low bits).}
+$\pm$ 95\pct{} interval (410M), or per-seed values (1B). UEP: unequal protection at
+end-of-life BERs ($2.3\times10^{-2}$ on low bits) or stress BERs ($10^{-1}$).}
 \label{tab:ft}
 \begin{tabular}{@{}llrl@{}}
 \toprule
@@ -273,39 +259,37 @@ Model & Link & Seeds & Gap (\%) \\
 
 \section{Related Work}
 
-Local SGD and federated averaging~\cite{stich2019local,mcmahan2017fedavg} underlie
-DiLoCo~\cite{douillard2023diloco}; Streaming DiLoCo~\cite{douillard2025streaming}
-sends outer gradients as 4-bit floats with no mantissa, and
-\cite{charles2025scaling} studies scaling. Gradient compression by
-quantization~\cite{alistarh2017qsgd}, signs~\cite{bernstein2018signsgd,
-karimireddy2019ef,tang2021onebitadam} and low rank~\cite{vogels2019powersgd} shows
-per-step gradients survive coarse coding; our 1-bit result is consistent with it. We
-ran none of these as baselines. Unequal error protection dates
-to~\cite{masnick1967uep}. For short links inside a datacenter,
-\cite{abolfathimomtaz2025linkerror} reports negligible impact below a BER of
-$10^{-4}$ for per-step gradient exchange; we study infrequent outer updates over
-long-haul links. Uncoded analog transport of gradients has been studied for
-wireless~\cite{amiri2020overtheair}. Our contribution is the framing: one budget
-that prices these choices in link terms.
+DiLoCo~\cite{douillard2023diloco} builds on local SGD and federated
+averaging~\cite{stich2019local,mcmahan2017fedavg}. Streaming
+DiLoCo~\cite{douillard2025streaming} sends 4-bit outer gradients with no mantissa;
+\cite{charles2025scaling} studies scaling. Gradient
+compression~\cite{alistarh2017qsgd,bernstein2018signsgd,karimireddy2019ef,
+tang2021onebitadam,vogels2019powersgd} shows per-step gradients survive coarse
+coding; we ran none of these as baselines. Unequal error protection dates
+to~\cite{masnick1967uep}. Inside a datacenter,
+\cite{abolfathimomtaz2025linkerror} finds link BER below $10^{-4}$ harmless for
+per-step exchange; we study infrequent updates over long-haul links. Analog
+gradient transport is studied for wireless~\cite{amiri2020overtheair}. Our
+contribution is one budget that prices these choices in link terms.
 
 \section{Limitations}
 \begin{itemize}\itemsep0pt
-\item Simulation only: no hardware or field data. Drift, burst and FEC parameters
-are assumptions; the line model is not validated against a planning tool.
-\item The quantitative budget (17\,dB, 98\pct) comes from a 22k-parameter task.
+\item Simulation only. Drift, burst and FEC parameters are assumptions, and the line
+model is not validated against a planning tool.
+\item The 17\,dB and 98\pct{} needs come from a 22k-parameter task.
 \item Language-model evidence is \scratchseeds{} for 340 rounds, far from converged,
-with an outer step that was not well tuned; fine-tuning runs cannot separate links.
-\item Hub-and-spoke only, time counted in rounds, no streaming synchronization, and
-resynchronization cost is not charged.
+with an untuned outer step. Fine-tuning runs cannot separate links.
+\item Hub-and-spoke only; time is counted in rounds; resynchronization cost is not
+charged.
 \end{itemize}
 
 \section{Conclusion}
-A training run needs three things from a long-haul link: a fidelity that fixes bits
-per value, an availability that fixes margin, and exact delivery of scale bits only.
-Most of the rate comes from sending fewer bits, which quantized DiLoCo already does;
-unequal error protection does not compete. The open factor of 2.8 lies between a
-uniform code on a standard modem and the Shannon bound, and the open measurement is
-the fidelity a language model needs late in training.
+A training run needs three things from a long-haul link: a fidelity that sets bits
+per value, an availability that sets margin, and exact delivery of scale bits only.
+Most of the rate comes from sending fewer bits, which quantized DiLoCo already does.
+The open factor of 2.8 lies between a uniform code on a standard modem and the
+Shannon bound. The open measurement is the fidelity a language model needs late in
+training.
 
 \paragraph{Code and data.} \url{https://github.com/pkarakala/fiber-xdc}
 

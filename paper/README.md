@@ -7,11 +7,10 @@ DiLoCo papers: schematic first, short method, experiments as named ablations.
 | --- | --- |
 | `main.tex`, `refs.bib`, `main.bbl` | The report. Upload the folder to Overleaf (pdfLaTeX) or build locally. |
 | `main.pdf` | Compiled copy. |
-| `diagrams.py` | Writes the three schematics twice: `diagrams/*.drawio` (editable in draw.io) and `figures/diag_*.pdf`. |
+| `figures/diag_*.tex` | The three schematics, drawn in TikZ so they compile with the paper and can be edited in Overleaf. |
 | `make_figures.py` | Writes `figures/fig_results.pdf`, `tables/lm_scratch.tex` and `numbers.tex` from `results/`. |
 
 ```bash
-python3 paper/diagrams.py
 python3 paper/make_figures.py
 cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
 ```
@@ -26,15 +25,14 @@ prose is worded so that it should hold, but check it.
 
 ## Editing a diagram
 
-Open `diagrams/<name>.drawio` in draw.io, edit, and export as PDF (crop to selection) over
-`figures/<name>.pdf`. Or change the description in `diagrams.py` and rerun it, which
-rewrites both files.
+Each schematic is a short TikZ file in `figures/`. Labels and numbers are plain text in
+the file; the dB values in `diag_budget.tex` come from `results/link_budget/budget.json`.
 
 ## Where each number comes from
 
 | In the report | Source |
 | --- | --- |
-| Fig. 2 (dB walk), Table 2, Fig. 4b | `results/link_budget/budget.json` |
+| Fig. 2 (dB waterfall), Table 2, Fig. 4b | `results/link_budget/budget.json` |
 | Table 1, Fig. 4a | `results/noise_budget/toy.json` |
 | Replica drift, appendix | `results/noise_budget/long_horizon.json` |
 | Bursts, appendix | `results/burst_results.json` |
