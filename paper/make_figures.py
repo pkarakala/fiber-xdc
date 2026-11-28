@@ -35,59 +35,64 @@ def fig_budget():
     toy = load(ROOT / "results/noise_budget/toy.json")["cases"]
     budget = load(ROOT / "results/link_budget/budget.json")
     s410 = load(ROOT / "results/hf_410m/summary.json")
-    fig, ax = plt.subplots(1, 3, figsize=(7.1, 2.35))
+    fig, ax = plt.subplots(1, 3, figsize=(7.1, 2.9))
 
     # (a) loss penalty against the fidelity the update arrived with
     a = ax[0]
     noise = sorted([c for c in toy if c["family"] == "awgn" and c["sdr"] >= 0], key=lambda c: c["sdr_db"])
+    be = [c for c in toy if c["family"] in ("bq+ber", "sign") and c["sdr_db"] >= 4]
+    a.plot([c["sdr_db"] for c in be], [c["penalty_pct"] for c in be], ls="none", marker="o", ms=2.2,
+           color=ORANGE, alpha=0.45, mew=0, label="$K$ bits + bit errors", zorder=2)
     a.errorbar([c["sdr_db"] for c in noise], [c["penalty_pct"] for c in noise], [c["penalty_sem"] for c in noise],
-               color=GREY, lw=1, marker="o", ms=2.5, capsize=1.5, label="added Gaussian noise")
+               color=GREY, lw=1.1, marker="o", ms=2.5, capsize=1.5, label="added noise", zorder=3)
     bq = [c for c in toy if c["family"] == "bq" and c["bits"] >= 2]
     a.errorbar([c["sdr_db"] for c in bq], [c["penalty_pct"] for c in bq], [c["penalty_sem"] for c in bq],
-               color=BLUE, ls="none", marker="s", ms=3.2, capsize=1.5, label="$K$-bit, error-free")
+               color=BLUE, ls="none", marker="s", ms=3.4, capsize=1.5, label="$K$ bits", zorder=4)
     for c in bq:
-        a.annotate(str(c["bits"]), (c["sdr_db"], c["penalty_pct"]), xytext=(3, 3), textcoords="offset points",
-                   fontsize=6.5, color=BLUE)
-    be = [c for c in toy if c["family"] in ("bq+ber", "sign")]
-    a.errorbar([c["sdr_db"] for c in be], [c["penalty_pct"] for c in be], [c["penalty_sem"] for c in be],
-               color=ORANGE, ls="none", marker="x", ms=3, capsize=0, lw=0.7, label="$K$-bit with bit errors")
+        a.annotate(str(c["bits"]), (c["sdr_db"], c["penalty_pct"]), xytext={5: (7, 3), 7: (-1, -11)}.get(c["bits"], (5, 4)),
+                   textcoords="offset points", ha="center", fontsize=6.5, color=BLUE)
     tl = [c for c in toy if c["name"] in ("mx8, tiered lanes", "mx8, tiered stress")]
     a.errorbar([c["sdr_db"] for c in tl], [c["penalty_pct"] for c in tl], [c["penalty_sem"] for c in tl],
-               color=GREEN, ls="none", marker="D", ms=3.2, capsize=1.5, label="8-bit, unequal protection")
+               color=GREEN, ls="none", marker="D", ms=3.4, capsize=1.5, label="unequal protection", zorder=5)
     a.axhline(1, color=INK, lw=0.5, ls=":")
-    a.set_yscale("symlog", linthresh=2, linscale=0.6)
-    a.set_ylim(-1.2, 300)
+    a.text(39.5, 1.08, "1 %", ha="right", va="bottom", fontsize=6.5, color=INK)
+    a.set_yscale("symlog", linthresh=2, linscale=0.8)
+    a.set_ylim(-1.2, 150)
     a.set_yticks([-1, 0, 1, 2, 10, 100]); a.set_yticklabels(["$-1$", "0", "1", "2", "10", "100"])
-    a.set_xlim(-1, 46); a.set_xticks([0, 10, 20, 30])
-    a.set_xlabel("Delivered update fidelity, SDR (dB)")
+    a.set_xlim(-1, 40); a.set_xticks([0, 10, 20, 30, 40])
+    a.set_xlabel("Update fidelity, SDR (dB)")
     a.set_ylabel("Extra final loss (%)")
     a.set_title("(a) Toy task, 8 seeds", loc="left")
-    a.legend(loc="upper right", handletextpad=0.3, borderaxespad=0.0, labelspacing=0.25, fontsize=6.5)
+    h, l = a.get_legend_handles_labels()
+    order = [l.index(x) for x in ("added noise", "$K$ bits", "$K$ bits + bit errors", "unequal protection")]
+    a.legend([h[i] for i in order], [l[i] for i in order], loc="upper center", bbox_to_anchor=(0.5, -0.27),
+             ncol=2, handletextpad=0.4, columnspacing=1.0, labelspacing=0.5, fontsize=6.8)
 
     # (b) what the budget buys against distance
     b = ax[1]
     rows = {int(k.split("|")[1]): v["gvals"] for k, v in budget["distances"].items() if k.startswith("SSMF")}
     d = sorted(rows)
-    names = [("Shannon limit at the needed fidelity", "Shannon limit at 17 dB SDR", GREY, "--", None),
-             ("5-bit, margin matched to training", "5-bit, margin matched to training", GREEN, "-", "o"),
-             ("5-bit, error-free, five nines", "5-bit, five-nines margin", ORANGE, "-", "s"),
-             ("bf16, error-free, five nines", "bf16, five-nines margin", BLUE, "-", "^")]
+    names = [("Shannon limit at the needed fidelity", "Shannon bound", GREY, "--", None),
+             ("5-bit, margin matched to training", "5-bit, training margin", GREEN, "-", "o"),
+             ("5-bit, error-free, five nines", "5-bit, five nines", ORANGE, "-", "s"),
+             ("bf16, error-free, five nines", "bf16, five nines", BLUE, "-", "^")]
     for key, lab, col, ls, mk in names:
         b.plot(d, [rows[x][key] for x in d], color=col, ls=ls, marker=mk, ms=2.8, lw=1, label=lab)
     b.set_xscale("log"); b.set_yscale("log")
     b.set_xticks(d); b.set_xticklabels([str(x) if x in (80, 300, 1000, 4000) else "" for x in d]); b.minorticks_off()
     b.set_yticks([30, 50, 100, 200, 400, 600]); b.set_yticklabels(["30", "50", "100", "200", "400", "600"])
-    b.set_ylim(15, 700)
+    b.set_ylim(25, 700)
     b.set_xlabel("Distance (km), standard fibre")
     b.set_ylabel(r"$10^9$ update values / s per wavelength")
     b.set_title("(b) Link budget, toy-task need", loc="left")
-    b.legend(loc="lower left", handletextpad=0.4, borderaxespad=0.1, labelspacing=0.25)
+    b.legend(loc="upper center", bbox_to_anchor=(0.5, -0.27), ncol=2, handletextpad=0.4, columnspacing=1.0,
+             labelspacing=0.5, fontsize=6.8)
 
     # (c) Pythia-410M, paired gap to the ideal link of the same seed
     c = ax[2]
-    links = [("mx8, error-free link", "8-bit\nerror-free", BLUE),
-             ("tiered lanes, 1000 km end-of-life", "UEP\nend of life", GREEN),
-             ("tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)", "UEP\nstress", ORANGE)]
+    links = [("mx8, error-free link", "8-bit", BLUE),
+             ("tiered lanes, 1000 km end-of-life", "UEP,\nend of life", GREEN),
+             ("tiered lanes, stress (LSB 1e-1, mid 1e-2, sign+MSB 1e-3)", "UEP,\nstress", ORANGE)]
     rng = np.random.default_rng(0)
     for i, (key, lab, col) in enumerate(links):
         g = s410["links"][key]
@@ -101,7 +106,7 @@ def fig_budget():
     c.axhline(0, color=INK, lw=0.5)
     c.set_xticks(range(3)); c.set_xticklabels([l for _, l, _ in links], fontsize=6.5)
     c.set_xlim(-0.5, 2.7); c.set_ylim(-0.25, 0.25)
-    c.set_ylabel("Final loss vs ideal link, same seed (%)")
+    c.set_ylabel("Loss vs ideal link (%)")
     c.set_title("(c) Pythia-410M, 8 seeds", loc="left")
 
     fig.tight_layout(pad=0.4, w_pad=1.2)
