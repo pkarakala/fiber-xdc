@@ -36,7 +36,7 @@
 
 \title{\vspace{-1.5em}A Link Budget for Learning\\What Multi-Datacenter Training Needs from Long-Haul Fiber}
 \author{Pranav Reddy\\University of California, Santa Barbara\\\texttt{preddy@ucsb.edu}}
-\date{}
+\date{\small Preliminary draft, November 2026}
 
 \begin{document}
 \maketitle
@@ -194,6 +194,8 @@ loss over an ideal link run with the same seed. We use three settings. The
 $H{=}50$ and a Nesterov outer step. It is trained to convergence over 8 seeds. The
 \emph{from-scratch} setting trains Pythia-70M~\cite{biderman2023pythia} from random
 weights on WikiText-2~\cite{merity2017wikitext} with $H{=}8$, using \scratchseeds.
+\ifnum\scratchn=1 Five more seeds of this setting are running and will be added to
+Table~\ref{tab:lm}.\fi
 The \emph{fine-tuning} setting starts from pretrained Pythia-160M, 410M and 1B and
 runs 30 rounds with $H{=}8$ and plain averaging.
 
