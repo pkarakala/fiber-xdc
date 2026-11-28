@@ -14,7 +14,17 @@
 \usepackage{microtype}
 \usepackage{xcolor}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,decorations.pathreplacing}
+\usetikzlibrary{arrows.meta}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\algrenewcommand\algorithmiccomment[1]{\hfill{\color{dblue}$\triangleright$ #1}}
+% figure palette
+\definecolor{dblue}{RGB}{38,84,200}
+\definecolor{dgray}{RGB}{200,197,190}
+\definecolor{dred}{RGB}{238,108,122}
+\definecolor{dsky}{RGB}{170,198,245}
+\definecolor{dlav}{RGB}{226,214,246}
+\definecolor{dpeach}{RGB}{250,222,176}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage[font=small,labelfont=bf]{caption}
 \usepackage[colorlinks=true,linkcolor=black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
@@ -81,9 +91,12 @@ it fails in the same way when scale bits are corrupted.
 \begin{figure*}[t]
 \centering
 \input{figures/diag_system}
-\caption{The setup we simulate. Each site trains alone for $H$ steps, sends its
-update to the hub over long-haul fiber, and receives the averaged model back. The
-middle link is drawn in detail and the others are identical.}
+\caption{One round of training through the link. The global model
+$\theta^{(t-1)}$ is copied to $k$ sites (here $k{=}4$), and each site trains its
+replica $\theta_i^{(t)}$ for $H$ steps. Each site sends its update over a simulated
+long-haul fiber link at $K$ bits per value, and the hub receives a distorted copy
+$\hat\Delta_i^{(t)}$. The hub averages the copies and takes the outer step to
+produce $\theta^{(t)}$, which returns to the sites over the same link.}
 \label{fig:system}
 \end{figure*}
 
@@ -92,7 +105,41 @@ middle link is drawn in detail and the others are identical.}
 \paragraph{Setup.} We simulate $K{=}4$ sites and a hub. Each site sends its
 pseudo-gradient, which is the change in its weights over $H$ local steps. The hub
 averages the four, takes the outer optimizer step, and returns the result. Both
-directions pass through the simulated link.
+directions pass through the simulated link. Algorithm~\ref{alg:link} gives the
+round in full, including the block code $Q_K$ and the two measures against replica
+drift that we test in Section~\ref{sec:exp}.
+
+\begin{algorithm}[!tb]
+\caption{DiLoCo through a $K$-bit link with a tracked downlink}
+\label{alg:link}
+\begin{algorithmic}[1]
+\Require Global model $\theta^{(0)}$, $k$ sites with replicas $\phi_i \gets \theta^{(0)}$
+\Require Optimizers \textsc{InnerOpt} and \textsc{OuterOpt}
+\Require Block code $Q_K$ with $K$ bits per value, resync period $R$
+\For{round $t = 1 \ldots T$}
+  \For{site $i = 1 \ldots k$ whose link is up}
+    \State $\theta_i^{(t)} \gets$ $H$ steps of \textsc{InnerOpt} from $\phi_i$
+    \State $\hat\Delta_i^{(t)} \gets \textsc{Link}\big(Q_K(\phi_i - \theta_i^{(t)})\big)$ \Comment{uplink}
+  \EndFor
+  \State $\Delta^{(t)} \gets$ mean of the $\hat\Delta_i^{(t)}$ that arrived
+  \State $u \gets \textsc{OuterOpt}(\Delta^{(t)})$
+  \State $\hat u \gets Q_K(u)$ \Comment{hub decodes its own update}
+  \State $\theta^{(t)} \gets \theta^{(t-1)} + \hat u$
+  \State $\phi_i \gets \phi_i + \hat u$ for every site that is up \Comment{downlink}
+  \If{$t \bmod R = 0$}
+    \State $\phi_i \gets \theta^{(t)}$ sent exactly \Comment{resync}
+  \EndIf
+\EndFor
+\Statex
+\Function{$Q_K$}{$x$} \Comment{encode, then decode}
+  \For{each block $b$ of 32 values of $x$}
+    \State $s \gets$ RMS of $b$, rounded to 8 bits \Comment{exact}
+    \State $q_j \gets$ sign of $b_j$ and $K{-}1$ bits of $|b_j|/s$ \Comment{noisy}
+  \EndFor
+  \State \Return the values rebuilt from every $s$ and $q_j$
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
 
 \paragraph{Three needs.} We describe what training needs from the link with three
 quantities. \emph{Fidelity} is the signal-to-distortion ratio of a received update,
@@ -345,6 +392,7 @@ report. The author reviewed the results and is responsible for the content.
 \bibliographystyle{unsrtnat}
 \bibliography{refs}}
 
+\clearpage
 \appendix
 \section{Supporting Measurements}
 \label{app:detail}
