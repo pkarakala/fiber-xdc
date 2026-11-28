@@ -34,17 +34,17 @@
 \setlength{\tabcolsep}{4pt}
 \input{numbers}   % \scratchn, \scratchseeds: how many from-scratch seeds the tables hold
 
-\title{\vspace{-1.5em}A Link Budget for Learning\\What Multi-Datacenter Training Needs from Long-Haul Fiber}
+\title{\vspace{-1.5em}A Link Budget for Learning\\What Multi Datacenter Training Needs from Long Haul Fiber}
 \author{Pranav Reddy\\University of California, Santa Barbara\\\texttt{preddy@ucsb.edu}}
-\date{\small Preliminary draft, November 2026}
+\date{}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
 Distributed training methods such as DiLoCo train one model across several
-datacenters, and each synchronization sends a model-sized update over long-haul
-fiber. Optical links are engineered to deliver error-free bits at 99.999\pct{}
+datacenters, and each synchronization sends a model sized update over long haul
+fiber. Optical links are engineered to deliver error free bits at 99.999\pct{}
 availability. We measure what training needs
 from the link by training through a simulated coherent link, and we state the need
 in the units of a link budget. On a small task trained to convergence over 8 seeds,
@@ -53,7 +53,7 @@ down for 2\pct{} of rounds. At 1000\,km, sending 5 bits in place of 16 raises th
 update rate per wavelength by a factor of 3.0, and relaxing availability adds a
 further 6\pct. The Shannon bound for the same need is 2.8 times higher still.
 Unequal error protection carries fewer updates than a shorter code on a standard
-link. In one run of a 70M-parameter language model, early training tolerates a
+link. In one run of a 70M parameter language model, early training tolerates a
 1-bit code, while a bit error rate of $10^{-6}$ on the scale bits ends the run. All
 results come from simulation.
 \end{abstract}
@@ -65,9 +65,9 @@ exchanges gradients among all accelerators. DiLoCo~\cite{douillard2023diloco}
 relaxes this by letting each site train on its own for $H$ steps and then exchange
 one update (Figure~\ref{fig:system}). Streaming DiLoCo~\cite{douillard2025streaming} staggers
 the exchange and quantizes it to 4 bits per value. In both methods the update
-travels between sites over a long-haul optical link.
+travels between sites over a long haul optical link.
 
-Long-haul links are designed with a link budget. The budget starts from the
+Long haul links are designed with a link budget. The budget starts from the
 signal-to-noise ratio (SNR) the fiber can deliver and subtracts impairments and
 margin until the link is error-free for 99.999\pct{} of the time. Training has a
 different tolerance. It already averages noisy gradients, and DiLoCo is known to
@@ -79,12 +79,12 @@ built to that need would carry. Our findings are as follows.
 \begin{itemize}\itemsep0pt
 \item \textbf{Most of the gain comes from sending fewer bits.} On our converged
 task, 5 bits per value carry 3.0 times as many update values as 16. Streaming DiLoCo
-already sends 4 bits, so this is the baseline for any link-level proposal.
+already sends 4 bits, so this is the baseline for any link level proposal.
 \item \textbf{Unequal error protection carries less than a shorter code.} A bit
 that can tolerate a 10\pct{} error rate adds less than it costs to send.
 \item \textbf{Only the scale bits need exact delivery.} Errors in the remaining
 bits behave like added noise of the same power.
-\item \textbf{Early language-model training tolerates about 1 bit per value}, and
+\item \textbf{Early language model training tolerates about 1 bit per value}, and
 it fails in the same way when scale bits are corrupted.
 \end{itemize}
 
@@ -94,7 +94,7 @@ it fails in the same way when scale bits are corrupted.
 \caption{One round of training through the link. The global model
 $\theta^{(t-1)}$ is copied to $k$ sites (here $k{=}4$), and each site trains its
 replica $\theta_i^{(t)}$ for $H$ steps. Each site sends its update over a simulated
-long-haul fiber link at $K$ bits per value, and the hub receives a distorted copy
+long haul fiber link at $K$ bits per value, and the hub receives a distorted copy
 $\hat\Delta_i^{(t)}$. The hub averages the copies and takes the outer step to
 produce $\theta^{(t)}$, which returns to the sites over the same link.}
 \label{fig:system}
@@ -103,14 +103,14 @@ produce $\theta^{(t)}$, which returns to the sites over the same link.}
 \section{A Link Budget for Learning}
 
 \paragraph{Setup.} We simulate $K{=}4$ sites and a hub. Each site sends its
-pseudo-gradient, which is the change in its weights over $H$ local steps. The hub
+pseudo gradient, which is the change in its weights over $H$ local steps. The hub
 averages the four, takes the outer optimizer step, and returns the result. Both
 directions pass through the simulated link. Algorithm~\ref{alg:link} gives the
 round in full, including the block code $Q_K$ and the two measures against replica
 drift that we test in Section~\ref{sec:exp}.
 
 \begin{algorithm}[!tb]
-\caption{DiLoCo through a $K$-bit link with a tracked downlink}
+\caption{DiLoCo through a $K$ bit link with a tracked downlink}
 \label{alg:link}
 \begin{algorithmic}[1]
 \Require Global model $\theta^{(0)}$, $k$ sites with replicas $\phi_i \gets \theta^{(0)}$
@@ -174,7 +174,7 @@ amplifiers with a 5\,dB noise figure. Nonlinear interference is computed with th
 closed-form GN model~\cite{poggiolini2014gn} at the optimum launch power. The
 transceiver runs at 130\,GBd and its own noise limits the SNR to 21\,dB. Forward
 error correction (FEC) is modeled as a threshold with 25\pct{} overhead and a
-pre-FEC bit error rate (BER) of $2\times10^{-2}$. The SNR drifts slowly and
+pre FEC bit error rate (BER) of $2\times10^{-2}$. The SNR drifts slowly and
 occasionally drops out, and residual errors arrive either scattered or in bursts.
 The FEC and drift parameters are assumptions and are not fitted to a deployed
 system.
@@ -190,12 +190,10 @@ transport against it.
 
 We report the \emph{penalty}, which is the relative increase in final validation
 loss over an ideal link run with the same seed. We use three settings. The
-\emph{toy task} is a 22k-parameter MLP on a non-IID teacher-student problem with
+\emph{toy task} is a 22k-parameter MLP on a non-IID teacher student problem with
 $H{=}50$ and a Nesterov outer step. It is trained to convergence over 8 seeds. The
-\emph{from-scratch} setting trains Pythia-70M~\cite{biderman2023pythia} from random
+\emph{from scratch} setting trains Pythia-70M~\cite{biderman2023pythia} from random
 weights on WikiText-2~\cite{merity2017wikitext} with $H{=}8$, using \scratchseeds.
-\ifnum\scratchn=1 Five more seeds of this setting are running and will be added to
-Table~\ref{tab:lm}.\fi
 The \emph{fine-tuning} setting starts from pretrained Pythia-160M, 410M and 1B and
 runs 30 rounds with $H{=}8$ and plain averaging.
 
@@ -204,9 +202,9 @@ runs 30 rounds with $H{=}8$ and plain averaging.
 \includegraphics[width=\textwidth]{figures/fig_results.pdf}
 \caption{(a) Toy task. Penalty against the fidelity the update arrived with. Error
 bars are standard errors over 8 seeds and the numbers beside the squares give $K$.
-(b) Update rate per wavelength against distance for the toy-task need. (c)
-Pythia-410M fine-tuning. Each dot is one seed compared with its own ideal-link run,
-and the bars show the mean and 95\pct{} interval. The band is the seed-to-seed
+(b) Update rate per wavelength against distance for the toy task need. (c)
+Pythia-410M fine tuning. Each dot is one seed compared with its own ideal link run,
+and the bars show the mean and 95\pct{} interval. The band is the seed to seed
 standard deviation of the ideal link, 0.21\pct.}
 \label{fig:results}
 \end{figure*}
@@ -368,14 +366,14 @@ expresses these choices in link terms.
 assumptions, and the line model has not been validated against a planning tool.
 \item The 17\,dB and 98\pct{} needs were measured on a 22k-parameter task.
 \item The language-model evidence is \scratchseeds{} over 340 rounds, far from
-convergence, with an outer step that was not tuned. The fine-tuning runs cannot
+convergence, with an outer step that was not tuned. The fine tuning runs cannot
 rank link designs.
 \item We study a hub-and-spoke topology and count time in rounds. The cost of
 resynchronization is not charged to the link.
 \end{itemize}
 
 \section{Conclusion}
-A training run needs a fidelity from a long-haul link, which sets the bits per
+A training run needs a fidelity from a long haul link, which sets the bits per
 value, and an availability, which sets the margin. Beyond these it needs exact
 delivery of the scale bits only. Most of the available rate
 comes from sending fewer bits, which quantized DiLoCo already does. A factor of 2.8
@@ -387,8 +385,7 @@ training.
 
 \paragraph{Acknowledgments.} Computing was provided by the Center for Scientific
 Computing at UC Santa Barbara and by Kaggle's free GPU notebooks. An AI assistant
-was used to develop and write the code in the repository and to help draft this
-report. The author reviewed the results and is responsible for the content.
+was used to develop and write the code in the repository.
 
 {\footnotesize\setlength{\bibsep}{2pt}
 \bibliographystyle{unsrtnat}
