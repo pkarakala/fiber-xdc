@@ -1,10 +1,10 @@
 """What does a language model need from the link? DiLoCo from scratch, through measured channels.
 
-    python3 train_lm.py --quick                      # smoke test, a few minutes on CPU
-    python3 train_lm.py --device mps                 # full sweep on an Apple-silicon Mac
-    python3 train_lm.py --only "ideal,noise"         # a subset; finished configs are skipped on rerun
+    python3 experiments/train_lm.py --quick                      # smoke test, a few minutes on CPU
+    python3 experiments/train_lm.py --device mps                 # full sweep on an Apple-silicon Mac
+    python3 experiments/train_lm.py --only "ideal,noise"         # a subset; finished configs are skipped on rerun
 
-`train_hf.py` fine-tunes a pretrained model with a tiny learning rate and plain
+`experiments/train_hf.py` fine-tunes a pretrained model with a tiny learning rate and plain
 averaging, which turned out too gentle to tell links apart. This script trains
 the same architecture from random weights with the DiLoCo outer optimizer
 (Nesterov momentum), so the updates crossing the link are large and matter.
@@ -24,12 +24,15 @@ import argparse
 import json
 import math
 import time
+import sys
 from pathlib import Path
 
 import numpy as np
 import torch
 from datasets import load_dataset
 from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from xdc.channels import Awgn, BlockQuant, Legacy, MantissaQuant
 from xdc.transport import Burst, TieredBlockLink

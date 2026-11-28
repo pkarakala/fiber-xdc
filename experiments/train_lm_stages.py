@@ -1,9 +1,9 @@
 """Does the link need tighten as training proceeds? Branch a long run at several stages.
 
-    python3 train_lm_stages.py --phase base                  # one long ideal-link run, checkpointed
-    python3 train_lm_stages.py --phase branch --stage 100    # from round 100, continue through each link
+    python3 experiments/train_lm_stages.py --phase base                  # one long ideal-link run, checkpointed
+    python3 experiments/train_lm_stages.py --phase branch --stage 100    # from round 100, continue through each link
 
-`train_lm.py` measures the first 50 rounds, where almost any link is good enough.
+`experiments/train_lm.py` measures the first 50 rounds, where almost any link is good enough.
 This script trains the same model on an ideal link for `--rounds` rounds, saves
 the full state (global model, replicas, outer momentum, every site's optimizer)
 at each `--stages` round, then continues from each saved state for `--branch`
@@ -21,10 +21,13 @@ import json
 import math
 import pickle
 import time
+import sys
 from pathlib import Path
 
 import numpy as np
 import torch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from train_lm import batches, evaluate, flat, load_flat, make_channel, send
 

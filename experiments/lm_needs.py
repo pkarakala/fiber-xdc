@@ -1,7 +1,7 @@
 """What a language model needs from the link: read results/lm_needs.json, draw it, price it.
 
-    python3 train_lm.py                 # hours on CPU; writes results/lm_needs.json
-    python3 studies/lm_needs.py         # seconds; figure and the 1000 km prices
+    python3 experiments/train_lm.py                 # hours on CPU; writes results/lm_needs.json
+    python3 experiments/lm_needs.py         # seconds; figure and the 1000 km prices
 
 Writes results/lm_needs/fig_lm_needs.png and results/lm_needs/summary.json.
 """

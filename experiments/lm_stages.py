@@ -1,9 +1,9 @@
 """Does the link need tighten later in training? Read results/lm_stages.json and draw it.
 
-    python3 train_lm_stages.py --phase base                 # hours on CPU
-    python3 train_lm_stages.py --phase branch --stage 100
-    python3 train_lm_stages.py --phase branch --stage 300
-    python3 studies/lm_stages.py                            # seconds
+    python3 experiments/train_lm_stages.py --phase base                 # hours on CPU
+    python3 experiments/train_lm_stages.py --phase branch --stage 100
+    python3 experiments/train_lm_stages.py --phase branch --stage 300
+    python3 experiments/lm_stages.py                            # seconds
 
 Writes results/lm_stages/fig_lm_stages.png and summary.json. The round-0 column
 comes from results/lm_needs.json (the 50-round runs of train_lm.py).

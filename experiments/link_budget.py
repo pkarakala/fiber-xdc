@@ -1,6 +1,6 @@
 """A link budget for learning: from launch power to update values per second.
 
-    python3 studies/link_budget.py      # seconds; no training runs
+    python3 experiments/link_budget.py      # seconds; no training runs
 
 Reads what the training run needs from earlier measurements
 (results/noise_budget/toy.json, results/weather_results.json), walks the optical

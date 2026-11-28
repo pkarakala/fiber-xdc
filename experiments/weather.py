@@ -6,8 +6,8 @@ or long outages. A cut-off site sits the round out and is resynced on return.
 Part 2: a 1000 km link whose SNR drifts. A conventional error-free lane is
 provisioned with less and less margin: it carries more, and drops out more often.
 
-    python3 exp_weather.py            # ~10 min on 4 CPU cores
-    python3 exp_weather.py --quick    # smoke test
+    python3 experiments/weather.py            # ~10 min on 4 CPU cores
+    python3 experiments/weather.py --quick    # smoke test
 """
 import os
 
@@ -18,6 +18,7 @@ import argparse
 import json
 import warnings
 from multiprocessing import Pool
+import sys
 from pathlib import Path
 
 import matplotlib
@@ -25,11 +26,13 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 from xdc.diloco import DilocoConfig, Task, run_diloco
 from xdc.optics import SSMF, LineSystem
 from xdc.weather import Weather, threshold_lane, weather_schedule
 
-OUT = Path(__file__).parent / "results"
+OUT = Path(__file__).resolve().parents[1] / "results"
 GRAY, TEAL, PURPLE, ORANGE = "#667085", "#0e9384", "#7a5af8", "#dc6803"
 
 DOWNTIME = [0.02, 0.05, 0.1, 0.2, 0.4, 0.6]

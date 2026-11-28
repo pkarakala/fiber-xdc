@@ -4,8 +4,8 @@ Every case delivers the same long-run average bit-error rate to the same bits.
 Only the clustering changes: independent flips, garbage bursts of growing
 length (receiver lost the signal), or uncorrected FEC frames.
 
-    python3 exp_bursts.py            # ~10 min on 4 CPU cores
-    python3 exp_bursts.py --quick    # smoke test
+    python3 experiments/bursts.py            # ~10 min on 4 CPU cores
+    python3 experiments/bursts.py --quick    # smoke test
 """
 import os
 
@@ -16,6 +16,7 @@ import argparse
 import json
 import warnings
 from multiprocessing import Pool
+import sys
 from pathlib import Path
 
 import matplotlib
@@ -23,10 +24,12 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 from xdc.diloco import DilocoConfig, Task, run_diloco
 from xdc.transport import BlockLinkErrors, BlockSplit, Burst, LinkErrors, TieredBlockLink
 
-OUT = Path(__file__).parent / "results"
+OUT = Path(__file__).resolve().parents[1] / "results"
 GRAY, TEAL, PURPLE, ORANGE, RED = "#667085", "#0e9384", "#7a5af8", "#dc6803", "#d92d20"
 
 FEC_FRAME = Burst(5440, 4e-3, geometric=False)   # one uncorrected RS(544,514) codeword

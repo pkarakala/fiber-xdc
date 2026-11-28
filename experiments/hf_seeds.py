@@ -1,7 +1,7 @@
 """Pythia-410M (8 seeds) and Pythia-1B (2 seeds) through the simulated link: combine, summarise, draw.
 
-    python3 studies/hf_410m_seeds.py              # 410M; seconds, no training
-    python3 studies/hf_410m_seeds.py --model 1b   # 1B: results/pod/hf_results_1b_seed{0,1}.json
+    python3 experiments/hf_seeds.py              # 410M; seconds, no training
+    python3 experiments/hf_seeds.py --model 1b   # 1B: results/pod/hf_results_1b_seed{0,1}.json
                                                   # -> results/hf_1b/
 
 Reads results/hf_results_410m.json (seeds 0 and 1, Kaggle T4) and
