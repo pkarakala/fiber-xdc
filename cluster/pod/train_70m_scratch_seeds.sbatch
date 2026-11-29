@@ -20,5 +20,5 @@ mkdir -p logs
 source cluster/pod/common.sh
 SEED="$SLURM_ARRAY_TASK_ID"
 
-python train_lm.py --model EleutherAI/pythia-70m --seed "$SEED" --device cuda \
+python experiments/train_lm.py --model EleutherAI/pythia-70m --seed "$SEED" --device cuda \
     --out "results/pod/lm_needs_70m_seed${SEED}.json"
