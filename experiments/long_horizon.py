@@ -1,7 +1,7 @@
 """Do link errors accumulate? The same links at 40, 160 and 640 sync rounds.
 
-    python3 studies/long_horizon.py                 # both sets, ~45 min on 4 cores
-    python3 studies/long_horizon.py --set tracked --seeds 4 --horizons 160 640
+    python3 experiments/long_horizon.py                 # both sets, ~45 min on 4 cores
+    python3 experiments/long_horizon.py --set tracked --seeds 4 --horizons 160 640
 
 Downlink distortion lands in each site's replica and is never removed, so the
 replicas random-walk away from the hub's parameters. A 30 or 40 round test

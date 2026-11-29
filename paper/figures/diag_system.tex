@@ -1,0 +1,39 @@
+% Figure 1: one round of training through the link. Colours and styles are set in main.tex.
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,>={Stealth[length=4pt,width=3.5pt]},
+  mbox/.style={draw=black!75,line width=0.5pt,rounded corners=2.5pt,minimum height=0.5cm,inner sep=2pt},
+  grp/.style={draw=dblue,dashed,line width=0.6pt,rounded corners=14pt},
+  lab/.style={text=dblue,font=\small\bfseries,align=left},
+  flow/.style={draw=dblue,line width=0.5pt,->},
+  coil/.pic={\draw[dblue,line width=0.5pt,fill=white] (-0.09,0.17) circle (0.17);
+             \draw[dblue,line width=0.5pt] (0.09,0.17) circle (0.17);},
+  amp/.pic={\draw[dblue,line width=0.5pt,fill=white] (-0.17,-0.2)--(0.2,0)--(-0.17,0.2)--cycle;}]
+  % global model
+  \node[lab,anchor=south] at (1.0,0.32) {Global model};
+  \node[mbox,fill=dgray,minimum width=1.9cm] (g0) at (1.0,0) {$\theta^{(t-1)}$};
+  % group 1: sites
+  \draw[grp] (2.5,-2.25) rectangle (6.0,2.55);
+  \node[lab,anchor=north west] at (2.75,2.4) {Sites train for\\$H$ inner steps};
+  \foreach \y/\i/\c in {0.9/1/dred,0.2/2/dsky,-0.5/3/dlav,-1.2/4/dpeach} {
+    \node[mbox,fill=\c,minimum width=2.3cm] (s\i) at (4.25,\y) {$\theta_{\i}^{(t)}$\hspace{0.7em}\textsf{\footnotesize Site \i}};
+    \draw[flow] (g0.east) to[out=0,in=180] (s\i.west);
+  }
+  % group 2: the link
+  \draw[grp] (6.6,-2.25) rectangle (12.6,2.55);
+  \node[lab,anchor=north west] at (6.85,2.4) {Long-haul fiber link\\$K$ bits per value};
+  \node[text=dblue,font=\footnotesize,anchor=north east] at (12.4,2.3) {1000\,km};
+  \foreach \y/\i in {0.9/1,0.2/2,-0.5/3,-1.2/4} {
+    \draw[dblue,line width=0.5pt] (s\i.east)--(11.0,\y);
+    \draw[flow] (11.0,\y)--(11.45,\y);
+    \foreach \x in {7.9,9.5} {\pic at (\x,\y) {coil};}
+    \foreach \x in {8.7,10.3} {\pic at (\x,\y) {amp};}
+    \node[anchor=west,inner sep=1pt] (d\i) at (11.5,\y) {$\hat\Delta_{\i}^{(t)}$};
+  }
+  \node[text=dblue,font=\footnotesize] at (7.9,-1.75) {80\,km span};
+  \node[text=dblue,font=\footnotesize] at (10.3,-1.75) {amplifier};
+  % hub
+  \node[lab,anchor=south] at (14.6,0.32) {Outer step at hub};
+  \node[mbox,fill=dgray,minimum width=1.9cm] (g1) at (14.6,0) {$\theta^{(t)}$};
+  \foreach \i in {1,2,3,4} {\draw[flow] (d\i.east) to[out=0,in=180] (g1.west);}
+  % next round
+  \foreach \x in {16.1,16.45,16.8} {\fill[dblue] (\x,0) circle (0.085);}
+\end{tikzpicture}

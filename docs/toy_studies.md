@@ -1,16 +1,16 @@
-# Studies: what does training need from the link?
+# Toy-task studies: what does training need from the link?
 
 These scripts test the tiered-lane design against the baselines a reviewer would
 ask for first. They use the repo's toy DiLoCo task (22k-parameter MLP, 4 sites),
-so they show which comparisons matter and how to run them. They do not yet say
-what a language model needs. That is the next step.
+so they show which comparisons matter and how to run them. What a language model
+needs is in [results.md](results.md).
 
 ```bash
 pip install -r requirements.txt pytest
-python3 -m pytest -q tests                 # 29 tests, ~1 s
-python3 studies/noise_budget.py            # 51 link types x 8 seeds, ~10 min on 4 cores
-python3 studies/noise_budget.py --replot   # redraw figures from results/noise_budget/toy.json
-python3 studies/long_horizon.py            # 40 / 160 / 640 sync rounds, ~45 min on 4 cores
+python3 -m pytest -q tests                 # unit tests, seconds
+python3 experiments/noise_budget.py            # 51 link types x 8 seeds, ~10 min on 4 cores
+python3 experiments/noise_budget.py --replot   # redraw figures from results/noise_budget/toy.json
+python3 experiments/long_horizon.py            # 40 / 160 / 640 sync rounds, ~45 min on 4 cores
 ```
 
 ## The idea

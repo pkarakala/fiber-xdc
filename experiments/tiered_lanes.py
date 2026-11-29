@@ -1,7 +1,7 @@
-"""Run every experiment in the design doc and write results/ (JSON + PNG).
+"""The original tiered-lane experiments (per-bit tolerance, lane design, degradation). Writes results/ (JSON + PNG).
 
-    python3 experiments.py            # full run, ~4-6 min on 4 CPU cores
-    python3 experiments.py --quick    # smoke test, < 1 min
+    python3 experiments/tiered_lanes.py            # full run, ~4-6 min on 4 CPU cores
+    python3 experiments/tiered_lanes.py --quick    # smoke test, < 1 min
 """
 import os
 
@@ -13,6 +13,7 @@ import json
 import warnings
 from collections import defaultdict
 from multiprocessing import Pool
+import sys
 from pathlib import Path
 
 import matplotlib
@@ -20,13 +21,15 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 from xdc import transport as T
 from xdc.diloco import DilocoConfig, Task, run_diloco
 from xdc.optics import HCF, SSMF, LineSystem, best_lane, hybrid_menu, hybrid_ber, optimum_snr, post_fec_ber, SD_FEC, HD_FEC, NO_FEC
 from xdc.planner import MX8_TIERS, Workload, compute_utilization, design_tiers
 from xdc.transport import BitPlaneSplit, BlockLinkErrors, BlockSplit, LinkErrors, TieredBlockLink
 
-OUT = Path(__file__).parent / "results"
+OUT = Path(__file__).resolve().parents[1] / "results"
 BIT_NAMES = ["mag b0 (LSB)", "mag b1", "mag b2", "mag b3", "mag b4", "mag b5", "mag b6 (MSB)", "sign"]
 GRAY, TEAL, PURPLE, ORANGE, RED = "#667085", "#0e9384", "#7a5af8", "#dc6803", "#d92d20"
 

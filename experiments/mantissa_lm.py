@@ -1,6 +1,6 @@
 """Rate against fidelity for both codes on a real language-model update (no link training).
 
-    python3 studies/mantissa_lm.py        # about a minute on CPU
+    python3 experiments/mantissa_lm.py        # about a minute on CPU
 
 Trains one site of the Pythia-70M architecture from scratch for a few rounds
 (same settings as train_lm.py), takes the last round's update, and measures the

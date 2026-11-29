@@ -20,6 +20,6 @@ mkdir -p logs
 source cluster/pod/common.sh
 SEED="$SLURM_ARRAY_TASK_ID"
 
-python train_hf.py --model EleutherAI/pythia-1b --rounds 30 --seed "$SEED" \
+python experiments/train_hf.py --model EleutherAI/pythia-1b --rounds 30 --seed "$SEED" \
     --device cuda --state-dir "$STATE_DIR" \
     --out "results/pod/hf_results_1b_seed${SEED}.json"

@@ -1,7 +1,7 @@
 """Cross-site DiLoCo on a real Hugging Face language model, through the simulated fiber link.
 
-    python3 train_hf.py --model EleutherAI/pythia-70m            # ~1 h on 4 CPU cores
-    python3 train_hf.py --model EleutherAI/pythia-160m --rounds 20
+    python3 experiments/train_hf.py --model EleutherAI/pythia-70m            # ~1 h on 4 CPU cores
+    python3 experiments/train_hf.py --model EleutherAI/pythia-160m --rounds 20
 
 K simulated datacenters each fine-tune their own replica on their own shard of
 WikiText-2 (contiguous shards -> different articles per site). Every H steps the
@@ -16,12 +16,15 @@ import math
 import os
 import tempfile
 import time
+import sys
 from pathlib import Path
 
 import numpy as np
 import torch
 from datasets import load_dataset
 from transformers import AutoModelForCausalLM, AutoTokenizer
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from xdc.optics import SSMF, LineSystem
 from xdc.planner import design_tiers

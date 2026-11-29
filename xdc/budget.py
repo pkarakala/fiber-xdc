@@ -30,7 +30,7 @@ SCALE_BITS_PER_VALUE = 8 / 32      # one 8-bit block scale per 32 values
 
 @dataclass(frozen=True)
 class Need:
-    """What the training run needs from the link (measured, see studies/link_budget.py)."""
+    """What the training run needs from the link (measured, see experiments/link_budget.py)."""
     sdr_db: float            # update fidelity for the loss budget
     bits: int                # smallest K-bit quantizer that delivers it
     max_downtime: float      # share of rounds a site may miss

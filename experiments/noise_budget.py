@@ -1,8 +1,8 @@
 """Noise budget for cross-site training: how much update fidelity does DiLoCo need,
 and what is the cheapest way to deliver it over a coherent link?
 
-    python3 studies/noise_budget.py            # ~10 min on 4 cores
-    python3 studies/noise_budget.py --quick    # smoke test, ~1 min
+    python3 experiments/noise_budget.py            # ~10 min on 4 cores
+    python3 experiments/noise_budget.py --quick    # smoke test, ~1 min
 
 Every impairment (additive noise, K-bit quantization, bit errors on a tolerant
 lane, the repo's tiered mx8 design) is run through the same toy DiLoCo task and

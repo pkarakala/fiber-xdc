@@ -78,7 +78,7 @@ def compute_utilization(w: Workload, link_tbps: float, rtt_ms: float) -> float:
 
 # ------------------------------------------- significance-aware bit loading
 # Tiers for the mx8 payload: (name, bits per value, tolerated BER).
-# Tolerances come from the per-bit sweep (experiments.py, exp0).
+# Tolerances come from the per-bit sweep (experiments/tiered_lanes.py, exp0).
 MX8_TIERS = (
     ("scale", 8 / 32, 0.0),            # shared block exponent: must be exact
     ("sign+MSB", 2, 1e-3),             # element bits 7 and 6
