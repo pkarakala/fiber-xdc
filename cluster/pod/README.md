@@ -11,6 +11,7 @@ from the repo root on the login node.
 | `train_410m_seeds.sbatch` | Pythia-410M seeds 2 to 7, four at a time | gpu partition |
 | `train_1b.sbatch` | Pythia-1B seeds 0 and 1 | gpu partition |
 | `train_70m_scratch_seeds.sbatch` | Pythia-70M from scratch (`train_lm.py`), seeds 1 to 5 | gpu partition |
+| `train_70m_outer_step.sbatch` | Control: ideal and K-bit links with the outer step scaled by 0.64, seeds 1 to 5 | gpu partition |
 
 Order: `bash cluster/pod/setup_env.sh`, `bash cluster/pod/prefetch.sh`,
 `sbatch cluster/pod/test_gpu.sbatch`, read `logs/xdc-test-*.out`, then the real jobs.
