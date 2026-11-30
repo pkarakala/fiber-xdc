@@ -53,9 +53,9 @@ down for 2\pct{} of rounds. At 1000\,km, sending 5 bits in place of 16 raises th
 update rate per wavelength by a factor of 3.0, and relaxing availability adds a
 further 6\pct. The Shannon bound for the same need is 2.8 times higher still.
 Unequal error protection carries fewer updates than a shorter code on a standard
-link. In one run of a 70M parameter language model, early training tolerates a
-1-bit code, while a bit error rate of $10^{-6}$ on the scale bits ends the run. All
-results come from simulation.
+link. Over six seeds of a 70M parameter language model, early training tolerates a
+1-bit code, while a bit error rate of $10^{-6}$ on the scale bits ends 11 of 12
+runs. All results come from simulation.
 \end{abstract}
 
 \section{Introduction}
@@ -193,7 +193,8 @@ loss over an ideal link run with the same seed. We use three settings. The
 \emph{toy task} is a 22k-parameter MLP on a non-IID teacher student problem with
 $H{=}50$ and a Nesterov outer step. It is trained to convergence over 8 seeds. The
 \emph{from scratch} setting trains Pythia-70M~\cite{biderman2023pythia} from random
-weights on WikiText-2~\cite{merity2017wikitext} with $H{=}8$, using \scratchseeds.
+weights on WikiText-2~\cite{merity2017wikitext} with $H{=}8$, using \scratchseeds{}
+for the first 50 rounds.
 The \emph{fine-tuning} setting starts from pretrained Pythia-160M, 410M and 1B and
 runs 30 rounds with $H{=}8$ and plain averaging.
 
@@ -286,23 +287,34 @@ Shannon bound at 17\,dB SDR & 471 & $\times2.8$ \\
 
 \paragraph{Does a language model need the same?} Table~\ref{tab:lm} repeats the
 measurements on Pythia-70M trained from scratch. We ran full runs for rounds 0 to
-50, and 40-round continuations from ideal-link checkpoints at rounds 100 and 300.
-Noise as strong as the update itself (0\,dB SDR) and a 1-bit code both stay within
-run-to-run variation in every window. The need does not tighten over 340 rounds,
-during which the loss falls from 10.1 to 5.7. Element bits tolerate a BER of
-$10^{-2}$. A BER of $10^{-6}$ on the block scales ends the run.
+50 over \scratchseeds, and 40-round continuations with one seed from ideal-link
+checkpoints at rounds 100 and 300. Noise at 5 or 10\,dB of SDR has no measurable
+cost over \scratchseeds. Noise as strong as the update itself (0\,dB SDR) costs
+$+0.2\pm0.1$\pct, which is less than the 0.24\pct{} seed-to-seed standard deviation
+of the ideal link. A 1-bit code does not raise the loss in any seed or window. In
+the single-seed continuations the need does not tighten over 340 rounds, during
+which the loss falls from 10.1 to 5.7. Missing 5\pct{} of rounds costs
+$+0.4\pm0.3$\pct, and missing 20\pct{} in short outages costs $+1.4\pm0.5$\pct.
 
-The coarse codes score slightly below the ideal link, and this is a step-size
-effect. The 1-bit code shrinks each update by a factor of 0.64, and an ideal link
-whose outer step is scaled by 0.64 improves by the same amount. A compressed link
-should therefore be compared with a baseline whose outer step has been tuned.
+Element bits tolerate a BER of $10^{-2}$, scattered or in 1\,kb bursts. A BER of
+$10^{-6}$ on the block scales ended 11 of 12 runs. The one run that finished ended
+66\pct{} above the ideal link. Grouping the errors into 1\,kb bursts did not
+protect these runs, since all six diverged.
+
+The 1-bit and 2-bit codes score below the ideal link in every seed, by
+$0.9\pm0.1$\pct{} and $0.3\pm0.2$\pct. We conjecture that this is a step-size
+effect and have not shown it. The 1-bit code shrinks each update by a factor of
+0.64. In the one continuation where we tested it, an ideal link whose outer step is
+scaled by 0.64 improves by a similar amount (Table~\ref{tab:lm}, last row). If the
+conjecture holds, a compressed link should be compared with a baseline whose outer
+step has been tuned.
 
 \begin{table}[t]
 \centering\small
 \caption{Pythia-70M from scratch. Loss relative to the ideal link in percent,
 averaged over the last 5 rounds of each window, with a 95\pct{} interval where
-$n>1$. Quantized codes use the tracked downlink. Short and long outages last about
-1 and 8 rounds.}
+$n>1$. Rows marked $\dagger$ have \scratchfew. Quantized codes use the tracked
+downlink. Short and long outages last about 1 and 8 rounds.}
 \label{tab:lm}
 \input{tables/lm_scratch}
 \end{table}
@@ -365,8 +377,9 @@ expresses these choices in link terms.
 \item All results come from simulation. The drift, burst and FEC parameters are
 assumptions, and the line model has not been validated against a planning tool.
 \item The 17\,dB and 98\pct{} needs were measured on a 22k-parameter task.
-\item The language-model evidence is \scratchseeds{} over 340 rounds, far from
-convergence, with an outer step that was not tuned. The fine tuning runs cannot
+\item The language-model evidence is \scratchseeds{} over the first 50 rounds and
+one seed from there to round 340. It is far from convergence, and the outer step
+was not tuned. The fine tuning runs cannot
 rank link designs.
 \item We study a hub-and-spoke topology and count time in rounds. The cost of
 resynchronization is not charged to the link.
