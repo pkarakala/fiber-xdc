@@ -15,13 +15,15 @@ python3 paper/make_figures.py
 cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
 ```
 
-## Adding the extra from-scratch seeds
+## From-scratch seeds
 
-When `results/pod/lm_needs_70m_seed{1..5}.json` arrive, rerun `python3 paper/make_figures.py`.
-The first column of Table 3 becomes mean ± 95 % interval over all seeds, its header shows the
-seed count, and "one seed" in the text updates through `numbers.tex`. Then reread the
-"Language model from scratch" paragraph and the abstract against the new numbers; the
-prose is worded so that it should hold, but check it.
+Table 3 holds six seeds in its first column: `results/lm_needs.json` (seed 0) and
+`results/pod/lm_needs_70m_seed{1..5}.json`. `make_figures.py` picks up every seed file it
+finds, writes the mean ± 95 % interval, marks rows that lack a seed with a dagger, and
+updates the seed count in the text through `numbers.tex`. It also prints the two numbers
+the "Language model from scratch" paragraph quotes by hand: the seed-to-seed standard
+deviation of the ideal link and the gap of any block-scale run that survived. After adding
+seeds, reread that paragraph and the abstract against the new table.
 
 ## Editing a diagram
 
