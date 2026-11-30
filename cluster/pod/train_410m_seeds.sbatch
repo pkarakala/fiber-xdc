@@ -12,7 +12,7 @@
 #SBATCH --mem=48G
 #SBATCH --time=24:00:00
 #SBATCH --array=2-7%4
-#SBATCH --exclude=node122,node103
+#SBATCH --exclude=node122,node103,node104
 #SBATCH --output=logs/%x-%A_%a.out
 set -euo pipefail
 mkdir -p logs

@@ -18,7 +18,7 @@ Order: `bash cluster/pod/setup_env.sh`, `bash cluster/pod/prefetch.sh`,
 
 Notes:
 
-- Every job passes `--mem` and excludes node122 and node103.
+- Every job passes `--mem` and excludes node122, node103 and node104.
 - V100s have no native bf16. This does not matter here: `experiments/train_hf.py` trains in
   fp32, and "bf16" in the results is the simulated wire format, computed in numpy.
 - The 1B job needs a 32 GB card. The smoke test prints the card's memory.
