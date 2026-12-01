@@ -1,8 +1,10 @@
 # A Link Budget for Learning
 
+[![arXiv](https://img.shields.io/badge/arXiv-2611.39038-b31b1b.svg)](https://arxiv.org/abs/2611.39038)
+
 Code and data for the paper **"A Link Budget for Learning: What Multi-Datacenter
 Training Needs from Long-Haul Fiber"** (Pranav Reddy, 2026).
-[Paper (PDF)](paper/main.pdf)
+[arXiv:2611.39038](https://arxiv.org/abs/2611.39038) | [Paper (PDF)](paper/main.pdf)
 
 Methods such as DiLoCo train one model across several datacenters, and every sync
 sends a model-sized update over long-haul fiber. Optical links are built to deliver
@@ -77,11 +79,13 @@ The 410M and 1B runs used a Kaggle T4 and a Slurm cluster. The launchers are in
 
 ```bibtex
 @misc{reddy2026linkbudget,
-  title  = {A Link Budget for Learning: What Multi-Datacenter Training Needs from Long-Haul Fiber},
-  author = {Reddy, Pranav},
-  year   = {2026},
-  note   = {Preprint},
-  url    = {https://github.com/pkarakala/fiber-xdc}
+  title         = {A Link Budget for Learning: What Multi-Datacenter Training Needs from Long-Haul Fiber},
+  author        = {Reddy, Pranav},
+  year          = {2026},
+  eprint        = {2611.39038},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG},
+  url           = {https://arxiv.org/abs/2611.39038}
 }
 ```
 
