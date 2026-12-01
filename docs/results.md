@@ -10,7 +10,11 @@ budget itself are in [toy_studies.md](toy_studies.md).
 
 `experiments/train_lm.py` trains the Pythia-70M architecture from random weights on WikiText-2
 with DiLoCo (4 sites, 8 local steps, Nesterov outer step, 50 rounds) and sends every
-update through a measured channel. One seed, about 9 CPU-hours in total.
+update through a measured channel. About 9 CPU-hours per seed.
+
+The table and notes in this section are from the first seed (seed 0). Five more seeds
+were run later (`results/pod/lm_needs_70m_seed*.json`), and Table 3 of the paper
+reports the six-seed means with intervals. Use the paper's table for the numbers.
 
 | Requirement | Measured | Extra loss vs ideal |
 |---|---|---|

@@ -1,0 +1,25 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy matplotlib pytest
+      - name: Unit tests
+        run: python3 -m pytest -q tests
+      - name: Link budget reproduces the committed numbers
+        run: |
+          python3 experiments/link_budget.py
+          git diff --exit-code results/link_budget/budget.json

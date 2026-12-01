@@ -43,13 +43,16 @@ the file; the dB values in `diag_budget.tex` come from `results/link_budget/budg
 | Mantissa paragraph | `results/mantissa/toy.json` |
 | Table 4, Fig. 4c | `results/hf_results_160m.json`, `results/hf_410m/summary.json`, `results/pod/hf_results_1b_seed*.json` |
 
-Table 3 uses the mean of the last 5 rounds in every column. The repository README's
-from-scratch section uses the last 3 rounds, so a few single-seed entries differ by
+Table 3 uses the mean of the last 5 rounds in every column. The from-scratch section
+of `docs/results.md` uses the last 3 rounds of seed 0, so a few entries differ by
 0.1 to 0.3 points.
 
-## Open items
+## Status
+
+Published as [arXiv:2611.39038](https://arxiv.org/abs/2611.39038).
+
+Open items for a later revision:
 
 1. Check the Center for Scientific Computing's required acknowledgment wording.
-2. The repository link assumes the repo is public by submission.
-3. Volume and page numbers of the older journal references (Masnick and Wolf 1967, Shannon
-   1959, Amiri and Gündüz 2020) were written from memory; check before submission.
+2. Volume and page numbers of the older journal references (Masnick and Wolf 1967, Shannon
+   1959, Amiri and Gündüz 2020) were written from memory and should be checked.
