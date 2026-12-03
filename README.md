@@ -1,8 +1,12 @@
 # A Link Budget for Learning
 
+[![arXiv](https://img.shields.io/badge/arXiv-2611.39038-b31b1b.svg)](https://arxiv.org/abs/2611.39038)
+[![tests](https://github.com/pkarakala/fiber-xdc/actions/workflows/tests.yml/badge.svg)](https://github.com/pkarakala/fiber-xdc/actions/workflows/tests.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Code and data for the paper **"A Link Budget for Learning: What Multi-Datacenter
 Training Needs from Long-Haul Fiber"** (Pranav Reddy, 2026).
-[Paper (PDF)](paper/main.pdf)
+[arXiv:2611.39038](https://arxiv.org/abs/2611.39038) | [Paper (PDF)](paper/main.pdf)
 
 Methods such as DiLoCo train one model across several datacenters, and every sync
 sends a model-sized update over long-haul fiber. Optical links are built to deliver
@@ -30,12 +34,23 @@ Main results, per 130 GBd wavelength over 1000 km of standard fiber:
 Everything is simulation. Limits and caveats are in the paper and in
 [docs/results.md](docs/results.md).
 
-## Install
+## Quick start
+
+Python 3.10 or newer. The library, the tests and the toy-task experiments need only
+NumPy and Matplotlib.
 
 ```bash
 git clone https://github.com/pkarakala/fiber-xdc && cd fiber-xdc
-pip install -r requirements.txt     # numpy and matplotlib; torch, transformers, datasets for the language-model runs
-python3 -m pytest -q tests          # 50 unit tests, about 15 s
+pip install numpy matplotlib pytest
+python3 -m pytest -q tests            # 50 unit tests, about 15 s
+python3 experiments/link_budget.py    # 3 s: rebuilds the table and figure above
+```
+
+For the language-model runs, install the rest (PyTorch, Transformers, Datasets):
+
+```bash
+pip install -r requirements.txt
+python3 experiments/train_lm.py --quick   # smoke test, a few minutes on CPU
 ```
 
 ## Reproduce the paper
@@ -73,15 +88,23 @@ The 410M and 1B runs used a Kaggle T4 and a Slurm cluster. The launchers are in
 | `docs/` | Extended results: [language models and appendix studies](docs/results.md), [toy-task studies](docs/toy_studies.md) |
 | `tests/` | Unit tests for the library |
 
+## Contributing
+
+Questions, corrections and extensions are welcome. [CONTRIBUTING.md](CONTRIBUTING.md)
+explains how to set up, where things are and what a pull request needs. If you work
+with a coding agent, [AGENTS.md](AGENTS.md) is the file it reads.
+
 ## Citation
 
 ```bibtex
 @misc{reddy2026linkbudget,
-  title  = {A Link Budget for Learning: What Multi-Datacenter Training Needs from Long-Haul Fiber},
-  author = {Reddy, Pranav},
-  year   = {2026},
-  note   = {Preprint},
-  url    = {https://github.com/pkarakala/fiber-xdc}
+  title         = {A Link Budget for Learning: What Multi-Datacenter Training Needs from Long-Haul Fiber},
+  author        = {Reddy, Pranav},
+  year          = {2026},
+  eprint        = {2611.39038},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG},
+  url           = {https://arxiv.org/abs/2611.39038}
 }
 ```
 

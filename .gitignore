@@ -9,3 +9,4 @@ results_log.txt
 .DS_Store
 logs/
 *_quick.*
+.pytest_cache/
