@@ -9,7 +9,7 @@
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=16G
 #SBATCH --time=00:30:00
-#SBATCH --exclude=node122,node103
+#SBATCH --exclude=node122,node103,node104
 #SBATCH --output=logs/%x-%j.out
 set -euo pipefail
 mkdir -p logs
