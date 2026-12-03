@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite the paper."
+title: "fiber-xdc: code and data for A Link Budget for Learning"
+type: software
+authors:
+  - family-names: Reddy
+    given-names: Pranav
+repository-code: "https://github.com/pkarakala/fiber-xdc"
+license: MIT
+preferred-citation:
+  type: article
+  title: "A Link Budget for Learning: What Multi-Datacenter Training Needs from Long-Haul Fiber"
+  authors:
+    - family-names: Reddy
+      given-names: Pranav
+  year: 2026
+  journal: "arXiv preprint arXiv:2611.39038"
+  url: "https://arxiv.org/abs/2611.39038"

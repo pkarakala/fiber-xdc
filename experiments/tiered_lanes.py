@@ -209,7 +209,8 @@ def main():
     res["exp4_utilization"] = exp4_utilization(res["exp2_tiers"]["designs"])
     for v in res["exp1_equal_vs_unequal"].values():
         v.pop("curve", None)
-    (OUT / "results.json").write_text(json.dumps(res, indent=1, default=float))
+    # --quick must not overwrite the committed full-run data
+    (OUT / ("results_quick.json" if a.quick else "results.json")).write_text(json.dumps(res, indent=1, default=float))
     print(json.dumps(res["exp0_per_bit"], indent=1))
     for k, v in res["exp1_equal_vs_unequal"].items():
         print(f"{k:34s} pen={v['penalty_pct']} div={v['diverged']}/{v['runs']}")
